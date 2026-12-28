@@ -385,7 +385,7 @@ a{color:#111}
 <div class="sheet-mask" id="methodSheet">
   <div class="sheet">
     <h3>选择模式</h3>
-    <p class="muted" style="margin:0">左右滑动切换减脂 / 增肌，点一个模式，再点确认保存。</p>
+    <p class="muted" style="margin:0" id="methodGenderNote">左右滑动切换减脂 / 增肌，点一个模式，再点确认保存。</p>
     <div class="method-tabs"><button id="tabCut" class="active">减脂模式</button><button id="tabBulk">增肌模式</button></div>
     <div class="method-swipe" id="methodSwipe">
       <div class="method-page"><div class="method-grid" id="homeMethodGrid"></div></div>
@@ -728,7 +728,7 @@ function bodyProfile(){
   const gender=state.settings.gender||"female";
   const bmr=Math.round(10*weight+6.25*height-5*age+(gender==="male"?5:-161));
   const tdee=Math.round(bmr*activity);
-  const base=Math.max(1200,tdee-400);
+  const base=Math.max(gender==="male"?1500:1200,tdee-(gender==="male"?500:300));
   return {weight,height,age,activity,gender,bmr,tdee,base};
 }
 const DIET_METHODS=[
@@ -787,17 +787,17 @@ function methodPlan(){
   if(id==="low-gi")return{id,target:base,title:"低 GI 饮食",text:`今天吃 ${base} 千卡以内，主食换糙米、燕麦、红薯这类升糖慢的，少喝含糖饮料，吃饭先蔬菜蛋白后主食。`};
   if(id==="14-10")return{id,target:base,title:"进食窗口 10 小时",text:`今天吃 ${base} 千卡以内，建议 9:00–19:00 内吃完，比 16+8 温和，适合刚开始的人。`};
   if(id==="omad")return{id,target:Math.round(base*0.85),title:"一天一餐",text:`今天只吃一餐，控制在 ${Math.round(base*0.85)} 千卡左右，蛋白质和蔬菜吃够。强度大，不建议天天做，低血糖别尝试。`};
-  const tdee=bodyProfile().tdee;const pg=Math.round(profWeight()*2);
-  if(id==="lean-bulk")return{id,target:tdee+250,title:"干净增肌",text:`今天吃 ${tdee+250} 千卡（维持+250），蛋白质约 ${pg}g，食物尽量干净，每周增重 0.1–0.25kg 最理想。`};
-  if(id==="bulk")return{id,target:tdee+400,title:"标准增肌",text:`今天吃 ${tdee+400} 千卡（维持+400），蛋白质约 ${pg}g，三餐加一顿加餐，训练渐进加重。`};
-  if(id==="fast-bulk")return{id,target:tdee+600,title:"快速增肌",text:`今天吃 ${tdee+600} 千卡（维持+600），蛋白质约 ${pg}g，适合偏瘦吃不胖的人，腰围涨太快就减盈余。`};
+  const prof=bodyProfile();const tdee=prof.tdee;const female=prof.gender!=="male";const S=female?0.6:1;const pg=Math.round(profWeight()*(female?1.8:2));const gain=female?"每周增重 0.05–0.15kg、臀腿线条更明显":"每周增重 0.15–0.3kg";
+  if(id==="lean-bulk")return{id,target:tdee+Math.round(250*S),title:"干净增肌",text:`今天吃 ${tdee+Math.round(250*S)} 千卡（维持+${Math.round(250*S)}），蛋白质约 ${pg}g，食物尽量干净，${gain}最理想。`};
+  if(id==="bulk")return{id,target:tdee+Math.round(400*S),title:"标准增肌",text:`今天吃 ${tdee+Math.round(400*S)} 千卡（维持+${Math.round(400*S)}），蛋白质约 ${pg}g，三餐加一顿加餐，训练渐进加重。`};
+  if(id==="fast-bulk")return{id,target:tdee+Math.round(600*S),title:"快速增肌",text:`今天吃 ${tdee+Math.round(600*S)} 千卡（维持+${Math.round(600*S)}），蛋白质约 ${pg}g，适合偏瘦吃不胖的人，腰围涨太快就减盈余。`};
   if(id==="recomp")return{id,target:tdee,title:"增肌减脂同步",text:`今天吃维持热量 ${tdee} 千卡，蛋白质约 ${pg}g，力量训练渐进加重，体重不变但体型会变。`};
-  if(id==="high-carb-bulk")return{id,target:tdee+350,title:"高碳增肌",text:`今天吃 ${tdee+350} 千卡，碳水占一半左右，训练前后多吃米饭面条香蕉，蛋白质约 ${pg}g。`};
-  if(id==="protein-bulk"){const g=Math.round(profWeight()*2.2);return{id,target:tdee+300,title:"高蛋白增肌",text:`今天吃 ${tdee+300} 千卡，蛋白质吃够约 ${g}g（每公斤体重 2.2g），分 4 餐吃，睡前加一份酸奶或牛奶。`}; }
-  if(id==="carb-cycle-bulk"){const high=day!==6;const target=high?tdee+400:tdee;return{id,target,title:high?"训练日高碳":"休息日低碳",text:high?`今天高碳，吃 ${target} 千卡，碳水拉满给训练供能，蛋白质约 ${pg}g。`:`今天休息低碳，吃 ${target} 千卡，主食减半，蛋白质约 ${pg}g，控制脂肪增长。`}; }
-  if(id==="five-meals")return{id,target:tdee+350,title:"少食多餐",text:`今天吃 ${tdee+350} 千卡，分 5 餐：三餐正常，两次加餐用牛奶、坚果、鸡蛋或蛋白粉，蛋白质约 ${pg}g。`};
-  if(id==="liquid-bulk")return{id,target:tdee+400,title:"液体热量",text:`今天吃 ${tdee+400} 千卡，正餐吃不下就加奶昔：牛奶+香蕉+燕麦+花生酱+蛋白粉，一杯约 600 千卡，蛋白质约 ${pg}g。`};
-  if(id==="train-rest"){const train=day!==3&&day!==6;const target=train?tdee+500:tdee+100;return{id,target,title:train?"训练日多吃":"休息日少吃",text:train?`今天训练日，吃 ${target} 千卡，练后一餐碳水+蛋白吃够，蛋白质约 ${pg}g。`:`今天休息日，吃 ${target} 千卡，蛋白质约 ${pg}g，主食适量别暴食。`}; }
+  if(id==="high-carb-bulk")return{id,target:tdee+Math.round(350*S),title:"高碳增肌",text:`今天吃 ${tdee+Math.round(350*S)} 千卡，碳水占一半左右，训练前后多吃米饭面条香蕉，蛋白质约 ${pg}g。`};
+  if(id==="protein-bulk"){const g=Math.round(profWeight()*(female?2:2.2));return{id,target:tdee+Math.round(300*S),title:"高蛋白增肌",text:`今天吃 ${tdee+Math.round(300*S)} 千卡，蛋白质吃够约 ${g}g（每公斤体重 ${female?2:2.2}g），分 4 餐吃，睡前加一份酸奶或牛奶。`}; }
+  if(id==="carb-cycle-bulk"){const high=day!==6;const target=high?tdee+Math.round(400*S):tdee;return{id,target,title:high?"训练日高碳":"休息日低碳",text:high?`今天高碳，吃 ${target} 千卡，碳水拉满给训练供能，蛋白质约 ${pg}g。`:`今天休息低碳，吃 ${target} 千卡，主食减半，蛋白质约 ${pg}g，控制脂肪增长。`}; }
+  if(id==="five-meals")return{id,target:tdee+Math.round(350*S),title:"少食多餐",text:`今天吃 ${tdee+Math.round(350*S)} 千卡，分 5 餐：三餐正常，两次加餐用牛奶、坚果、鸡蛋或蛋白粉，蛋白质约 ${pg}g。`};
+  if(id==="liquid-bulk")return{id,target:tdee+Math.round(400*S),title:"液体热量",text:`今天吃 ${tdee+Math.round(400*S)} 千卡，正餐吃不下就加奶昔：牛奶+香蕉+燕麦+花生酱+蛋白粉，一杯约 ${female?400:600} 千卡，蛋白质约 ${pg}g。`};
+  if(id==="train-rest"){const train=day!==3&&day!==6;const target=train?tdee+Math.round(500*S):tdee+Math.round(100*S);return{id,target,title:train?"训练日多吃":"休息日少吃",text:train?`今天训练日，吃 ${target} 千卡，练后一餐碳水+蛋白吃够，蛋白质约 ${pg}g。`:`今天休息日，吃 ${target} 千卡，蛋白质约 ${pg}g，主食适量别暴食。`}; }
   return{id,target:base,title:"211 餐盘法",text:`今天吃 ${base} 千卡以内，每餐按 2 拳蔬菜 + 1 拳蛋白质 + 1 拳主食搭配，先吃蔬菜和蛋白，最后吃主食。`};
 }
 
@@ -833,8 +833,8 @@ function macroTargets(plan){
   let fatRatio=0.25,carbRatio=null;
   if(plan.id==="keto"){fatRatio=0.75;protein=Math.round(prof.weight*1.6);carbRatio=0.05;}
   else if(plan.id==="low-carb")carbRatio=0.2;
-  else if(plan.id==="high-protein"||plan.id==="protein-bulk")protein=Math.round(prof.weight*2.2);
-  else if(BULK_METHODS.some(m=>m.id===plan.id))protein=Math.round(prof.weight*2);
+  else if(plan.id==="high-protein"||plan.id==="protein-bulk")protein=Math.round(prof.weight*(prof.gender==="male"?2.2:2));
+  else if(BULK_METHODS.some(m=>m.id===plan.id))protein=Math.round(prof.weight*(prof.gender==="male"?2:1.8));
   if(plan.id==="high-carb-bulk")carbRatio=0.5;
   else if(plan.id==="carb-cycle"){
     if(plan.title.includes("高碳"))carbRatio=0.5;
@@ -869,6 +869,7 @@ function renderMethods(){
   if($("confirmMethodBtn"))$("confirmMethodBtn").textContent=pendingMethodId&&pendingMethodId!==plan.id?`确认模式：${pendingName}`:`当前模式：${savedName}`;
   if($("methodConfirmHint"))$("methodConfirmHint").textContent=pendingMethodId&&pendingMethodId!==plan.id?"点确认模式后保存，首页同步显示。":"已保存，首页同步显示这个模式。";
   $("homeMethodGrid").innerHTML=DIET_METHODS.map(m=>`<button class="method-btn ${selectedId===m.id?"selected":""}" data-home-method="${m.id}"><b>${m.name}</b><small>${m.effect||m.desc}</small></button>`).join("");
+  $("methodGenderNote").textContent=(state.settings.gender==="male"?"按男生体质分配：盈余和蛋白质更高。":"按女生体质分配：盈余更温和，蛋白质按女性需求算。")+" 左右滑动切换减脂 / 增肌。";
   $("homeBulkGrid").innerHTML=BULK_METHODS.map(m=>`<button class="method-btn ${selectedId===m.id?"selected":""}" data-home-method="${m.id}"><b>${m.name}</b><small>${m.effect||m.desc}</small></button>`).join("");
   document.querySelectorAll("[data-home-method]").forEach(btn=>btn.addEventListener("click",()=>{pendingMethodId=btn.dataset.homeMethod;renderMethods();}));
   $("homeConfirmMethodBtn").textContent=pendingMethodId&&pendingMethodId!==plan.id?`确认模式：${pendingName}`:`当前模式：${savedName}`;
