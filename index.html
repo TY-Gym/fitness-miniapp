@@ -213,8 +213,7 @@ a{color:#111}
     <div class="card">
       <h2>今天练什么</h2>
       <div class="food-grid" id="muscleGrid" style="grid-template-columns:repeat(4,1fr)"></div>
-      <div class="food-grid" id="exerciseGrid"></div>
-      <p class="muted" id="exerciseHint">点动作加入今日训练，再点一次取消。首页今日训练会同步。</p>
+      <p class="muted" id="exerciseHint">点一个部位，弹出具体动作选择。点动作加入今日训练，再点一次取消。</p>
       <div class="row" style="align-items:end">
         <div><label for="customExerciseInput">自己写动作</label><input type="text" id="customExerciseInput" placeholder="例如：龙门架夹胸"></div>
         <div><label for="customSetsInput">组数次数</label><input type="text" id="customSetsInput" placeholder="4组 × 12次"></div>
@@ -369,6 +368,14 @@ a{color:#111}
   <button data-page="body"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></b>身体</button>
   <button data-page="mine"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg></b>我的</button>
 </nav>
+<div class="sheet-mask" id="exerciseSheet">
+  <div class="sheet">
+    <h3 id="exerciseSheetTitle">选择动作</h3>
+    <p class="muted" style="margin:0 0 14px">点动作加入今日训练，再点一次取消，首页同步。</p>
+    <div class="food-grid" id="exerciseGrid"></div>
+    <button class="btn block" id="closeExerciseSheet" style="margin-top:16px">选好了</button>
+  </div>
+</div>
 <div class="sheet-mask" id="methodSheet">
   <div class="sheet">
     <h3>选择减脂模式</h3>
@@ -652,7 +659,7 @@ function renderExercisePicker(){
   const today=state.plan[mondayIndex()];
   const chosen=new Set(today.exercises.map(e=>e[0]));
   $("muscleGrid").innerHTML=Object.keys(MUSCLES).map(m=>`<button class="food-chip ${m===currentMuscle?"selected":""}" data-muscle="${m}"><b>${m}</b></button>`).join("");
-  document.querySelectorAll("[data-muscle]").forEach(b=>b.addEventListener("click",()=>{currentMuscle=b.dataset.muscle;renderExercisePicker();}));
+  document.querySelectorAll("[data-muscle]").forEach(b=>b.addEventListener("click",()=>{currentMuscle=b.dataset.muscle;renderExercisePicker();$("exerciseSheetTitle").textContent=currentMuscle+" · 选择动作";$("exerciseSheet").classList.add("open");}));
   $("exerciseGrid").innerHTML=MUSCLES[currentMuscle].map(([name,target])=>`<button class="food-chip ${chosen.has(name)?"selected":""}" data-exercise-pick="${name}"><b>${name}</b><small>练${target}${chosen.has(name)?" · 已加入":""}</small></button>`).join("");
   document.querySelectorAll("[data-exercise-pick]").forEach(b=>b.addEventListener("click",()=>{
     const plan=state.plan[mondayIndex()];const name=b.dataset.exercisePick;
@@ -1259,7 +1266,7 @@ document.querySelectorAll(".bottom-nav button").forEach(btn=>btn.addEventListene
 }));
 renderAll();
 </script>
-<script>document.getElementById("homeMethodCard").addEventListener("click",function(){document.getElementById("methodSheet").classList.add("open");});document.getElementById("closeMethodSheet").addEventListener("click",function(){document.getElementById("methodSheet").classList.remove("open");});document.getElementById("methodSheet").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});</script>
+<script>document.getElementById("closeExerciseSheet").addEventListener("click",function(){document.getElementById("exerciseSheet").classList.remove("open");});document.getElementById("exerciseSheet").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});document.getElementById("homeMethodCard").addEventListener("click",function(){document.getElementById("methodSheet").classList.add("open");});document.getElementById("closeMethodSheet").addEventListener("click",function(){document.getElementById("methodSheet").classList.remove("open");});document.getElementById("methodSheet").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});</script>
 <script>["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault();},{passive:false});});document.addEventListener("dblclick",function(ev){ev.preventDefault();},{passive:false});</script>
 </body>
 </html>
