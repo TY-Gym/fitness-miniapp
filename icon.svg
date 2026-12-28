@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="健身日记图标">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff8fab"/>
+      <stop offset="0.58" stop-color="#ffb3c6"/>
+      <stop offset="1" stop-color="#ffd6a5"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path d="M256 405c-76-55-132-104-132-171 0-48 34-82 79-82 23 0 42 10 53 27 11-17 30-27 53-27 45 0 79 34 79 82 0 67-56 116-132 171z" fill="#fff" opacity="0.96"/>
+  <g fill="#f15f86">
+    <rect x="142" y="218" width="28" height="76" rx="12"/>
+    <rect x="178" y="198" width="30" height="116" rx="13"/>
+    <rect x="304" y="198" width="30" height="116" rx="13"/>
+    <rect x="342" y="218" width="28" height="76" rx="12"/>
+    <rect x="202" y="242" width="108" height="28" rx="14"/>
+  </g>
+  <circle cx="112" cy="112" r="18" fill="#dff6ec"/>
+  <circle cx="410" cy="392" r="24" fill="#dff6ec" opacity="0.9"/>
+</svg>
