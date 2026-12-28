@@ -196,6 +196,7 @@ a{color:#111}
       <p class="muted" id="todayFocus"></p>
       <div id="todayExercises"></div>
       <button class="btn block" id="completeTodayBtn" style="margin-top:14px">完成今日打卡</button>
+      <button class="btn secondary block" id="clearPlanBtn" style="margin-top:10px">一键清空</button>
     </div>
   </section>
 
@@ -589,6 +590,11 @@ function renderHome(){
   const body=latestBody();
   $("todayBodySummary").textContent=body?`最近体重：${body.weight||"未记录"} kg（${body.date}）`:"还没有身体记录，去「身体」页记下第一次吧。";
 }
+$("clearPlanBtn").addEventListener("click",()=>{
+  if(!confirm("确定清空今日训练计划吗？"))return;
+  const plan=state.plan[mondayIndex()];plan.exercises=[];plan.title="休息日";plan.focus="今天还没有安排训练，去「训练」页选动作吧。";
+  delete state.workouts[dateKey()];saveState();renderAll();toast("今日计划已清空");
+});
 $("completeTodayBtn").addEventListener("click",()=>{
   const key=dateKey();const plan=state.plan[mondayIndex()];
   const current=state.workouts[key]||{done:false,checks:[]};
