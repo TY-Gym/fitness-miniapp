@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#ff8fab">
 <title>T&amp;Y Gym</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.png" type="image/png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="logo.png?v=2" type="image/png">
+<link rel="apple-touch-icon" href="logo.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="T&Y Gym">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -541,7 +541,7 @@ function round1(n){return Math.round(n*10)/10;}
 function renderAll(){renderHeader();renderHome();renderTraining();renderDiet();renderBody();renderSettings();}
 function renderHeader(){
   $("heroTitle").textContent = "T&Y Gym";
-  $("heroText").textContent = `目标：${state.settings.goal || "健康变美"} · ${dateKey()} ${WEEKDAYS[mondayIndex()]}`;
+  $("heroText").textContent = `目标：${state.settings.goal || "健康变美"}`;
   $("encouragementText").textContent = state.settings.encouragement;
 }
 function streak(){
