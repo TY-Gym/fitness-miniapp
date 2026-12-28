@@ -86,7 +86,7 @@ textarea{min-height:130px;resize:vertical;line-height:1.6}
 .file-label{display:block;text-align:center;background:var(--pink-soft);color:var(--pink-dark);border:2px dashed var(--pink);border-radius:22px;padding:17px;font-weight:800;cursor:pointer}
 input[type=file]{display:none}
 .chart{width:100%;height:auto;display:block}
-.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(540px,100%);display:grid;grid-template-columns:repeat(6,1fr);background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-top:2px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:10}
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(540px,100%);display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-top:2px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:10}
 .bottom-nav button{border:0;background:none;color:var(--muted);padding:7px 2px;border-radius:15px;font-size:13px}
 .bottom-nav button b{display:block;font-size:21px;line-height:1.15}
 .bottom-nav button.active{color:#fff;background:linear-gradient(135deg,var(--pink),var(--pink-dark));font-weight:800;box-shadow:0 6px 14px rgba(214,51,108,.28)}
@@ -272,20 +272,6 @@ a{color:#111}
     </div>
   </section>
 
-  <section class="page" id="page-method">
-    <div class="card" style="border-top:0">
-      <h2>减脂模式</h2>
-      <p class="muted" style="margin-top:0">选定一种，首页和饮食页的今日热量目标都会按这个方法走。</p>
-      <div class="method-grid" id="methodGrid"></div>
-      <button class="btn block" id="confirmMethodBtn" style="margin-top:16px">确认模式</button>
-      <p class="muted" id="methodConfirmHint" style="margin:8px 0 0;text-align:center"></p>
-      <div id="methodDetail" style="margin-top:16px;line-height:1.8"></div>
-    </div>
-    <div class="card">
-      <h3>怎么选</h3>
-      <p class="muted" style="line-height:1.8;margin-bottom:0">作息规律选 16+8；想见效快一点选 5+2 或隔日断食；有训练习惯选碳循环；怕麻烦、想长期坚持选 211。身体不舒服就停，别硬撑。</p>
-    </div>
-  </section>
 
   <section class="page" id="page-body">
     <div class="card" style="border-top:0">
@@ -380,7 +366,6 @@ a{color:#111}
   <button class="active" data-page="home"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11l8-7 8 7v9h-6v-6H10v6H4z"/></svg></b>首页</button>
   <button data-page="training"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg></b>训练</button>
   <button data-page="diet"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M9 8c0-2 2-2 2-4M14 8c0-2 2-2 2-4"/></svg></b>饮食</button>
-  <button data-page="method"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg></b>减脂</button>
   <button data-page="body"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></b>身体</button>
   <button data-page="mine"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg></b>我的</button>
 </nav>
@@ -832,14 +817,14 @@ let pendingMethodId=null;
 function renderMethods(){
   const plan=methodPlan();
   const selectedId=pendingMethodId||plan.id;
-  $("methodGrid").innerHTML=DIET_METHODS.map(m=>`<button class="method-btn ${selectedId===m.id?"selected":""}" data-method="${m.id}"><b>${m.name}</b><small>${m.desc}</small></button>`).join("");
+  if($("methodGrid"))$("methodGrid").innerHTML=DIET_METHODS.map(m=>`<button class="method-btn ${selectedId===m.id?"selected":""}" data-method="${m.id}"><b>${m.name}</b><small>${m.desc}</small></button>`).join("");
   document.querySelectorAll("[data-method]").forEach(btn=>btn.addEventListener("click",()=>{
     pendingMethodId=btn.dataset.method;renderMethods();
   }));
   const savedName=(DIET_METHODS.find(m=>m.id===plan.id)||{}).name||"";
   const pendingName=(DIET_METHODS.find(m=>m.id===selectedId)||{}).name||"";
-  $("confirmMethodBtn").textContent=pendingMethodId&&pendingMethodId!==plan.id?`确认模式：${pendingName}`:`当前模式：${savedName}`;
-  $("methodConfirmHint").textContent=pendingMethodId&&pendingMethodId!==plan.id?"点确认模式后保存，首页同步显示。":"已保存，首页同步显示这个模式。";
+  if($("confirmMethodBtn"))$("confirmMethodBtn").textContent=pendingMethodId&&pendingMethodId!==plan.id?`确认模式：${pendingName}`:`当前模式：${savedName}`;
+  if($("methodConfirmHint"))$("methodConfirmHint").textContent=pendingMethodId&&pendingMethodId!==plan.id?"点确认模式后保存，首页同步显示。":"已保存，首页同步显示这个模式。";
   $("homeMethodGrid").innerHTML=DIET_METHODS.map(m=>`<button class="method-btn ${selectedId===m.id?"selected":""}" data-home-method="${m.id}"><b>${m.name}</b><small>${m.effect||m.desc}</small></button>`).join("");
   document.querySelectorAll("[data-home-method]").forEach(btn=>btn.addEventListener("click",()=>{pendingMethodId=btn.dataset.homeMethod;renderMethods();}));
   $("homeConfirmMethodBtn").textContent=pendingMethodId&&pendingMethodId!==plan.id?`确认模式：${pendingName}`:`当前模式：${savedName}`;
@@ -848,7 +833,7 @@ function renderMethods(){
     state.settings.dietMethod=pendingMethodId;pendingMethodId=null;saveState();$("methodSheet").classList.remove("open");renderAll();
     toast("已确认减脂模式："+pendingName);
   };
-  $("confirmMethodBtn").onclick=()=>{
+  if($("confirmMethodBtn"))$("confirmMethodBtn").onclick=()=>{
     if(!pendingMethodId||pendingMethodId===plan.id){toast("当前已是："+savedName);return;}
     state.settings.dietMethod=pendingMethodId;pendingMethodId=null;saveState();renderAll();
     toast("已确认减脂模式："+pendingName);
@@ -856,7 +841,7 @@ function renderMethods(){
   const totals=mealTotals(todayMeals());
   const left=plan.target-Math.round(totals.kcal);
   const prof=bodyProfile();
-  $("methodDetail").innerHTML=`<span class="muted">按${prof.gender==="male"?"男生":"女生"}公式 · 身高 ${prof.height}cm · 体重 ${prof.weight}kg · ${prof.age}岁算：基础代谢约 ${prof.bmr} 千卡，每日总消耗约 ${prof.tdee} 千卡，减脂目标 ${prof.base} 千卡（消耗减400）。身高体重年龄在「我的」里改，体重也会跟最新身体记录走。</span><br><b>${plan.title}</b><br><span class="muted">${plan.text}</span><br>今日目标 <b>${plan.target}</b> 千卡 · 已吃 ${Math.round(totals.kcal)} · ${left>=0?"还可吃 <b>"+left+"</b> 千卡":"已超出 <b>"+(-left)+"</b> 千卡"}`;
+  if($("methodDetail"))$("methodDetail").innerHTML=`<span class="muted">按${prof.gender==="male"?"男生":"女生"}公式 · 身高 ${prof.height}cm · 体重 ${prof.weight}kg · ${prof.age}岁算：基础代谢约 ${prof.bmr} 千卡，每日总消耗约 ${prof.tdee} 千卡，减脂目标 ${prof.base} 千卡（消耗减400）。身高体重年龄在「我的」里改，体重也会跟最新身体记录走。</span><br><b>${plan.title}</b><br><span class="muted">${plan.text}</span><br>今日目标 <b>${plan.target}</b> 千卡 · 已吃 ${Math.round(totals.kcal)} · ${left>=0?"还可吃 <b>"+left+"</b> 千卡":"已超出 <b>"+(-left)+"</b> 千卡"}`;
 }
 let editingMealId=null;
 function renderDiet(){
