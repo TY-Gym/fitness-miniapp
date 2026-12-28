@@ -377,8 +377,6 @@ a{color:#111}
 "use strict";
 const STORAGE_KEY = "fitnessMiniappGithubV1";
 const AI_KEY_STORAGE_KEY = "fitnessMiniappSiliconFlowApiKeyV1";
-const BUILTIN_KEY_PARTS = ["pkkntmmc", "ckhpykcm", "njxcquab", "xqqmfwzd", "cfawywfj", "iuehwpox", "ga"];
-function builtinAiKey(){return BUILTIN_KEY_PARTS.join("");}
 const ZHIPU_API_URL = "https://api.siliconflow.cn/v1/chat/completions";
 const ZHIPU_MODELS = [
   {id:"Qwen/Qwen3-VL-8B-Instruct", label:"Qwen3-VL", maxTokens:600, timeoutMs:60000},
@@ -856,7 +854,7 @@ $("saveMealBtn").addEventListener("click",()=>{
   });
   cart.clear();saveState();renderAll();toast("已保存到今日饮食");
 });
-function getAiApiKey(){try{return (localStorage.getItem(AI_KEY_STORAGE_KEY)||"").trim()||builtinAiKey();}catch(e){return "";}}
+function getAiApiKey(){try{return (localStorage.getItem(AI_KEY_STORAGE_KEY)||"").trim();}catch(e){return "";}}
 function renderAiControls(){
   const btn=$("aiRecognizeBtn"),hint=$("aiKeyHint");
   if(!btn||!hint)return;
@@ -1069,7 +1067,7 @@ function renderSettings(){
   $("weeklyDaysInput").value=state.settings.weeklyDays;
   const keyInput=$("zhipuApiKeyInput");
   if(keyInput&&document.activeElement!==keyInput)keyInput.value=getAiApiKey();
-  $("aiKeyStatus").textContent="当前状态：Key 已内置，打开就能用 AI 拍照算热量，不用填写。";
+  $("aiKeyStatus").textContent=getAiApiKey()?"当前状态：已保存 Key，可以用 AI 拍照算热量。":"当前状态：还没填 Key，填上硅基流动 Key 保存后就能用。";
 }
 $("saveSettingsBtn").addEventListener("click",()=>{
   state.settings={...state.settings,
