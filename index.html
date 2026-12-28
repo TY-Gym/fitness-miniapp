@@ -158,6 +158,10 @@ a{color:#111}
 .method-btn b{display:block;font-size:16px}
 .method-btn small{color:#999;font-size:12px}
 .method-btn.selected{background:linear-gradient(165deg,#fff,#ffedf3);border:2px solid #111}
+.sheet-mask{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:none;align-items:flex-end}
+.sheet-mask.open{display:flex}
+.sheet{background:#fff;width:100%;max-height:82vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 4px;font-size:20px}
 
 .segment-bar{display:flex;height:14px;background:#f0f0f0;border-radius:999px;overflow:hidden;margin:10px 0}
 .segment-bar i{display:block;height:100%;transition:width .4s}
@@ -187,7 +191,7 @@ a{color:#111}
       <p id="encouragementText" style="line-height:1.8;margin:0;font-size:16px"></p>
     </div>
     <div class="grid" style="margin-top:16px">
-      <div class="stat"><span>减脂模式</span><b id="homeMethodName" style="font-size:22px">16+8</b><small id="homeMethodEffect" style="display:block;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.5"></small></div>
+      <div class="stat" id="homeMethodCard" role="button" aria-label="选择减脂模式" style="cursor:pointer"><span>减脂模式 · 点选切换 ›</span><b id="homeMethodName" style="font-size:22px">16+8</b><small id="homeMethodEffect" style="display:block;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.5"></small></div>
       <div class="stat"><span>今日建议</span><b id="todayAdviceTitle" style="font-size:20px;line-height:1.35">按计划吃</b><small id="todayAdviceText" style="display:block;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.5"></small></div>
     </div>
     <div class="card">
@@ -380,6 +384,15 @@ a{color:#111}
   <button data-page="body"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></b>身体</button>
   <button data-page="mine"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg></b>我的</button>
 </nav>
+<div class="sheet-mask" id="methodSheet">
+  <div class="sheet">
+    <h3>选择减脂模式</h3>
+    <p class="muted" style="margin:0 0 14px">点一个模式，再点确认保存，首页和饮食目标同步更新。</p>
+    <div class="method-grid" id="homeMethodGrid"></div>
+    <button class="btn block" id="homeConfirmMethodBtn" style="margin-top:16px">确认模式</button>
+    <button class="btn secondary block" id="closeMethodSheet" style="margin-top:10px">取消</button>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 "use strict";
@@ -827,6 +840,14 @@ function renderMethods(){
   const pendingName=(DIET_METHODS.find(m=>m.id===selectedId)||{}).name||"";
   $("confirmMethodBtn").textContent=pendingMethodId&&pendingMethodId!==plan.id?`确认模式：${pendingName}`:`当前模式：${savedName}`;
   $("methodConfirmHint").textContent=pendingMethodId&&pendingMethodId!==plan.id?"点确认模式后保存，首页同步显示。":"已保存，首页同步显示这个模式。";
+  $("homeMethodGrid").innerHTML=DIET_METHODS.map(m=>`<button class="method-btn ${selectedId===m.id?"selected":""}" data-home-method="${m.id}"><b>${m.name}</b><small>${m.effect||m.desc}</small></button>`).join("");
+  document.querySelectorAll("[data-home-method]").forEach(btn=>btn.addEventListener("click",()=>{pendingMethodId=btn.dataset.homeMethod;renderMethods();}));
+  $("homeConfirmMethodBtn").textContent=pendingMethodId&&pendingMethodId!==plan.id?`确认模式：${pendingName}`:`当前模式：${savedName}`;
+  $("homeConfirmMethodBtn").onclick=()=>{
+    if(!pendingMethodId||pendingMethodId===plan.id){$("methodSheet").classList.remove("open");return;}
+    state.settings.dietMethod=pendingMethodId;pendingMethodId=null;saveState();$("methodSheet").classList.remove("open");renderAll();
+    toast("已确认减脂模式："+pendingName);
+  };
   $("confirmMethodBtn").onclick=()=>{
     if(!pendingMethodId||pendingMethodId===plan.id){toast("当前已是："+savedName);return;}
     state.settings.dietMethod=pendingMethodId;pendingMethodId=null;saveState();renderAll();
@@ -1253,6 +1274,7 @@ document.querySelectorAll(".bottom-nav button").forEach(btn=>btn.addEventListene
 }));
 renderAll();
 </script>
+<script>document.getElementById("homeMethodCard").addEventListener("click",function(){document.getElementById("methodSheet").classList.add("open");});document.getElementById("closeMethodSheet").addEventListener("click",function(){document.getElementById("methodSheet").classList.remove("open");});document.getElementById("methodSheet").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});</script>
 <script>["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault();},{passive:false});});document.addEventListener("dblclick",function(ev){ev.preventDefault();},{passive:false});</script>
 </body>
 </html>
