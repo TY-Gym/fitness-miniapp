@@ -927,6 +927,7 @@ async function recognizeFoodPhoto(){
     const imageDataUrl=await compressPhotoToDataUrl(selectedFoodPhotoFile);
     const prompt='你是食物营养估算助手。识别图片中的所有食物，估算每种食物的可食部分克数，以及每100克的热量（千卡）、蛋白质、碳水化合物、脂肪（克）。只返回JSON，不要输出任何其他文字，格式：{"foods":[{"name":"食物名","grams":估算克数,"kcal_per_100g":每100克热量,"protein_per_100g":蛋白,"carbs_per_100g":碳水,"fat_per_100g":脂肪}],"note":"简短说明"}。如果图片中没有食物，foods返回空数组，note说明原因。';
     let response;
+    for(let attempt=0;attempt<4;attempt++){
     try{
       response=await fetch(ZHIPU_API_URL,{
         method:"POST",
@@ -946,6 +947,13 @@ async function recognizeFoodPhoto(){
     }catch(e){
       if(e?.name==="AbortError")throw new Error("AI 识别超时，请检查网络后重试，或手动添加食物。");
       throw new Error("无法连接智谱接口，可能是网络问题或浏览器 CORS 拦截。请检查网络后重试，或在下方手动选食物。");
+    }
+    if(response.status===429&&attempt<3){
+      setAiStatus(`免费模型正忙，${15*(attempt+1)} 秒后自动重试（第 ${attempt+2} 次）…`);
+      await new Promise(r=>setTimeout(r,15000*(attempt+1)));
+      continue;
+    }
+    break;
     }
     const rawText=await response.text();
     let data=null;try{data=JSON.parse(rawText);}catch(e){}
