@@ -379,9 +379,9 @@ const STORAGE_KEY = "fitnessMiniappGithubV1";
 const AI_KEY_STORAGE_KEY = "fitnessMiniappZhipuApiKeyV1";
 const ZHIPU_API_URL = "https://ty-gym-ai.3299191265.workers.dev";
 const ZHIPU_MODELS = [
-  {id:"glm-4.6v-flash", label:"GLM-4.6V", maxTokens:600, timeoutMs:45000, thinking:{type:"disabled"}},
-  {id:"glm-4v-flash", label:"GLM-4V", maxTokens:600, timeoutMs:45000},
-  {id:"glm-4.1v-thinking-flash", label:"GLM-4.1V", maxTokens:2000, timeoutMs:60000}
+  {id:"glm-4.6v-flash", label:"GLM-4.6V", maxTokens:600, timeoutMs:110000, thinking:{type:"disabled"}},
+  {id:"glm-4v-flash", label:"GLM-4V", maxTokens:600, timeoutMs:110000},
+  {id:"glm-4.1v-thinking-flash", label:"GLM-4.1V", maxTokens:2000, timeoutMs:110000}
 ];
 const WEEKDAYS = ["周一","周二","周三","周四","周五","周六","周日"];
 const FOODS = [
@@ -897,7 +897,7 @@ async function compressPhotoToDataUrl(file){
   }
   const srcW=source.width||source.naturalWidth,srcH=source.height||source.naturalHeight;
   if(!srcW||!srcH)throw new Error("图片读取失败，请换一张照片试试。");
-  const scale=Math.min(1,768/Math.max(srcW,srcH));
+  const scale=Math.min(1,640/Math.max(srcW,srcH));
   const canvas=document.createElement("canvas");
   canvas.width=Math.max(1,Math.round(srcW*scale));
   canvas.height=Math.max(1,Math.round(srcH*scale));
@@ -905,7 +905,7 @@ async function compressPhotoToDataUrl(file){
   ctx.drawImage(source,0,0,canvas.width,canvas.height);
   if(bitmap&&bitmap.close)bitmap.close();
   if(objectUrl)URL.revokeObjectURL(objectUrl);
-  return canvas.toDataURL("image/jpeg",0.65);
+  return canvas.toDataURL("image/jpeg",0.6);
 }
 function parseAiResult(content){
   let text="";
