@@ -188,7 +188,7 @@ a{color:#111}
     </div>
     <div class="grid" style="margin-top:16px">
       <div class="stat"><span>减脂模式</span><b id="homeMethodName" style="font-size:22px">16+8</b><small id="homeMethodEffect" style="display:block;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.5"></small></div>
-      <div class="stat"><span>本周进度</span><b id="weekProgressText">0 / 4 次</b></div>
+      <div class="stat"><span>今日建议</span><b id="todayAdviceTitle" style="font-size:20px;line-height:1.35">按计划吃</b><small id="todayAdviceText" style="display:block;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.5"></small></div>
     </div>
     <div class="card">
       <h3>今日概览</h3>
@@ -577,7 +577,32 @@ function renderHome(){
   const idx=mondayIndex();const plan=state.plan[idx];const key=dateKey();
   const record=state.workouts[key]||{done:false,checks:[]};
   const homeMethod=DIET_METHODS.find(m=>m.id===(state.settings.dietMethod||"16-8"))||{};$("homeMethodName").textContent=homeMethod.name||"16+8";$("homeMethodEffect").textContent=homeMethod.effect||homeMethod.desc||"";
-  $("weekProgressText").textContent=`${weekDoneCount()} / ${state.settings.weeklyDays} 次`;
+  {
+    const yKey=dateKey(addDays(new Date(),-1));
+    const yMeals=state.meals.filter(m=>m.date===yKey);
+    const yTotals=mealTotals(yMeals);
+    const tTotals=mealTotals(todayMeals());
+    const target=methodPlan().target;
+    const macros=macroTargets(methodPlan());
+    let title,text;
+    if(tTotals.kcal>target){
+      title="今天收一收";
+      text=`今天已超 ${Math.round(tTotals.kcal-target)} 千卡，剩下多喝水、吃蔬菜，明天正常吃别极端节食。`;
+    }else if(!yMeals.length){
+      title="按计划吃";
+      text=`昨天没记录，今天目标 ${target} 千卡，蛋白质约 ${macros.protein}g，记下来明天就能给你建议。`;
+    }else{
+      const diff=Math.round(yTotals.kcal-target);
+      const proteinShort=yTotals.protein<macros.protein*0.8;
+      if(diff>200){title="今天吃清淡点";text=`昨天超了约 ${diff} 千卡，今天多吃蔬菜和蛋白质，主食减一点，再散步30分钟。`;}
+      else if(diff>0){title="今天稍微收一点";text=`昨天超了约 ${diff} 千卡，今天按 ${target} 千卡吃，少油少糖就好。`;}
+      else if(diff<-300){title="今天吃够一点";text=`昨天少吃了约 ${-diff} 千卡，今天别再饿着，蛋白质吃够约 ${macros.protein}g。`;}
+      else{title="保持这个节奏";text=`昨天热量很稳，今天继续按 ${target} 千卡吃，蛋白质约 ${macros.protein}g。`;}
+      if(proteinShort&&tTotals.kcal<=target)text+=` 昨天蛋白质偏少，今天多加蛋、鱼虾或鸡胸。`;
+    }
+    $("todayAdviceTitle").textContent=title;
+    $("todayAdviceText").textContent=text;
+  }
   $("todayTitle").textContent=`今日训练 · ${plan.title}`;
   $("todayFocus").textContent=plan.focus;
   $("todayExercises").innerHTML=plan.exercises.map((ex,i)=>`
