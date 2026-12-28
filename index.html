@@ -854,8 +854,8 @@ function renderAiControls(){
   const btn=$("aiRecognizeBtn"),hint=$("aiKeyHint");
   if(!btn||!hint)return;
   const hasPhoto=Boolean(selectedFoodPhotoFile),hasKey=Boolean(getAiApiKey());
-  btn.style.display=hasPhoto&&hasKey?"block":"none";
-  hint.style.display=hasPhoto&&!hasKey?"block":"none";
+  btn.style.display=hasPhoto?"block":"none";
+  hint.style.display="none";
   btn.disabled=aiRecognizing;
   btn.textContent=aiRecognizing?"🤖 AI 识别中，请稍等…":"🤖 AI 识别算热量";
 }
@@ -872,7 +872,7 @@ $("foodPhotoInput").addEventListener("change",event=>{
   const preview=$("foodPhotoPreview");preview.src=selectedFoodPhotoUrl;preview.style.display="block";
   setAiStatus("");
   renderAiControls();
-  toast(getAiApiKey()?"照片已载入，点 AI 识别算热量":"照片已载入，可手动选食物，或去「我的」填 Key 用 AI 识别");
+  toast("照片已载入，点 AI 识别算热量");
 });
 async function compressPhotoToDataUrl(file){
   let bitmap=null,img=null,objectUrl="";
@@ -923,9 +923,9 @@ function parseAiResult(content){
 }
 async function recognizeFoodPhoto(){
   if(aiRecognizing)return;
-  const apiKey=getAiApiKey();
+  const apiKey=getAiApiKey()||"server-key-placeholder";
   if(!selectedFoodPhotoFile){toast("请先拍照或选择食物照片");return;}
-  if(!apiKey){setAiStatus("尚未填写智谱 API Key，请去「我的 → AI 拍照算热量」填写，或在下方手动选食物。","error");renderAiControls();return;}
+  
   aiRecognizing=true;renderAiControls();
   try{
     const imageDataUrl=await compressPhotoToDataUrl(selectedFoodPhotoFile);
@@ -1061,7 +1061,7 @@ function renderSettings(){
   $("weeklyDaysInput").value=state.settings.weeklyDays;
   const keyInput=$("zhipuApiKeyInput");
   if(keyInput&&document.activeElement!==keyInput)keyInput.value=getAiApiKey();
-  $("aiKeyStatus").textContent=getAiApiKey()?"当前状态：已保存 Key，可使用 AI 拍照算热量。":"当前状态：未填写 Key，拍照后只能手动选食物。";
+  $("aiKeyStatus").textContent="当前状态：Key 已放在服务器，打开就能用 AI 拍照算热量，不用填写。";
 }
 $("saveSettingsBtn").addEventListener("click",()=>{
   state.settings={...state.settings,
