@@ -1,4 +1,4 @@
-# 小仙女的健身日记（GitHub Pages 静态版）
+# T&Y Gym（GitHub Pages 静态版）
 
 一个为女朋友准备的独立健身小程序。纯静态、无构建步骤、无外部 CDN 依赖，可直接部署到 GitHub Pages，也可双击 `index.html` 在浏览器打开。
 
