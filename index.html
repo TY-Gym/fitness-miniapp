@@ -376,7 +376,11 @@ a{color:#111}
 const STORAGE_KEY = "fitnessMiniappGithubV1";
 const AI_KEY_STORAGE_KEY = "fitnessMiniappZhipuApiKeyV1";
 const ZHIPU_API_URL = "https://ty-gym-ai.3299191265.workers.dev";
-const ZHIPU_MODEL = "glm-4.6v-flash";
+const ZHIPU_MODELS = [
+  {id:"glm-4.6v-flash", label:"GLM-4.6V", maxTokens:600, timeoutMs:45000, thinking:{type:"disabled"}},
+  {id:"glm-4v-flash", label:"GLM-4V", maxTokens:600, timeoutMs:45000},
+  {id:"glm-4.1v-thinking-flash", label:"GLM-4.1V", maxTokens:2000, timeoutMs:60000}
+];
 const WEEKDAYS = ["周一","周二","周三","周四","周五","周六","周日"];
 const FOODS = [
   {id:"rice",name:"米饭",kcal:116,protein:2.6,carbs:25.9,fat:0.3,grams:150},
@@ -920,47 +924,49 @@ async function recognizeFoodPhoto(){
   const apiKey=getAiApiKey();
   if(!selectedFoodPhotoFile){toast("请先拍照或选择食物照片");return;}
   if(!apiKey){setAiStatus("尚未填写智谱 API Key，请去「我的 → AI 拍照算热量」填写，或在下方手动选食物。","error");renderAiControls();return;}
-  aiRecognizing=true;renderAiControls();setAiStatus("正在识别，一般需要 10–40 秒，请稍等不要退出…");
-  const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),120000);
+  aiRecognizing=true;renderAiControls();
   try{
     const imageDataUrl=await compressPhotoToDataUrl(selectedFoodPhotoFile);
     const prompt='你是食物营养估算助手。识别图片中的所有食物，估算每种食物的可食部分克数，以及每100克的热量（千卡）、蛋白质、碳水化合物、脂肪（克）。只返回JSON，不要输出任何其他文字，格式：{"foods":[{"name":"食物名","grams":估算克数,"kcal_per_100g":每100克热量,"protein_per_100g":蛋白,"carbs_per_100g":碳水,"fat_per_100g":脂肪}],"note":"简短说明"}。如果图片中没有食物，foods返回空数组，note说明原因。';
-    let response;
-    for(let attempt=0;attempt<4;attempt++){
-    try{
-      response=await fetch(ZHIPU_API_URL,{
-        method:"POST",
-        headers:{"Content-Type":"application/json","Authorization":`Bearer ${apiKey}`},
-        body:JSON.stringify({
-          model:ZHIPU_MODEL,
+    let response=null,lastBusy=false;
+    for(let i=0;i<ZHIPU_MODELS.length;i++){
+      const model=ZHIPU_MODELS[i];
+      setAiStatus(i===0
+        ? "正在识别，一般需要 10–40 秒，请稍等不要退出…"
+        : `上一个免费模型正忙，已自动换 ${model.label} 继续识别，请稍等…`);
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),model.timeoutMs);
+      try{
+        const payload={
+          model:model.id,
           temperature:0.1,
-          max_tokens:600,
-          thinking:{type:"disabled"},
+          max_tokens:model.maxTokens,
           messages:[{role:"user",content:[
             {type:"image_url",image_url:{url:imageDataUrl}},
             {type:"text",text:prompt}
           ]}]
-        }),
-        signal:controller.signal
-      });
-    }catch(e){
-      if(e?.name==="AbortError")throw new Error("AI 识别超时，请检查网络后重试，或手动添加食物。");
-      throw new Error("无法连接智谱接口，可能是网络问题或浏览器 CORS 拦截。请检查网络后重试，或在下方手动选食物。");
-    }
-    if(response.status===429&&attempt<3){
-      setAiStatus(`免费模型正忙，${15*(attempt+1)} 秒后自动重试（第 ${attempt+2} 次）…`);
-      await new Promise(r=>setTimeout(r,15000*(attempt+1)));
-      continue;
-    }
-    break;
+        };
+        if(model.thinking)payload.thinking=model.thinking;
+        response=await fetch(ZHIPU_API_URL,{
+          method:"POST",
+          headers:{"Content-Type":"application/json","Authorization":`Bearer ${apiKey}`},
+          body:JSON.stringify(payload),
+          signal:controller.signal
+        });
+      }catch(e){
+        if(e?.name==="AbortError"&&i<ZHIPU_MODELS.length-1){lastBusy=true;continue;}
+        if(e?.name==="AbortError")throw new Error("AI 识别超时，三个免费模型都没跑完，请稍后再试，或手动添加食物。");
+        throw new Error("无法连接智谱接口，可能是网络问题。请检查网络后重试，或在下方手动选食物。");
+      }finally{clearTimeout(timer);}
+      if((response.status===429||response.status>=500)&&i<ZHIPU_MODELS.length-1){lastBusy=true;continue;}
+      break;
     }
     const rawText=await response.text();
     let data=null;try{data=JSON.parse(rawText);}catch(e){}
     if(!response.ok){
       const serverMsg=data?.error?.message||data?.message||"";
       if(response.status===401||response.status===403)throw new Error("API Key 无效或无权限，请去「我的」检查 Key 后重试，或手动添加食物。");
-      if(response.status===429)throw new Error("智谱接口限流或免费额度暂时用完，请稍后再试，或手动添加食物。");
+      if(response.status===429)throw new Error("三个免费模型都正忙，请等一分钟再试，或手动添加食物。");
       throw new Error(`AI 识别失败（${response.status}）${serverMsg?"："+serverMsg:""}。请重试或手动添加食物。`);
     }
     const content=data?.choices?.[0]?.message?.content;
@@ -981,7 +987,7 @@ async function recognizeFoodPhoto(){
   }catch(e){
     setAiStatus(e?.message||"AI 识别失败，请重试或手动添加食物。","error");
   }finally{
-    clearTimeout(timer);aiRecognizing=false;renderAiControls();
+    aiRecognizing=false;renderAiControls();
   }
 }
 $("aiRecognizeBtn").addEventListener("click",recognizeFoodPhoto);
