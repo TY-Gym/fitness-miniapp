@@ -838,7 +838,7 @@ function updateCartSummary(){
   const totals=items.reduce((a,item)=>{const n=nutrition(item,item.grams);return{kcal:a.kcal+n.kcal,protein:a.protein+n.protein,carbs:a.carbs+n.carbs,fat:a.fat+n.fat};},{kcal:0,protein:0,carbs:0,fat:0});
   $("cartSummary").innerHTML=items.length?`本餐估算：<b>${Math.round(totals.kcal)} 千卡</b> · 蛋白质 ${round1(totals.protein)}g · 碳水 ${round1(totals.carbs)}g · 脂肪 ${round1(totals.fat)}g<br><span class="muted">估算值仅供参考，可修改克数即时重算。</span>`:"";
 }
-$("clearCartBtn").addEventListener("click",()=>{cart.clear();renderAll();toast("已清除本餐选择");});
+$("clearCartBtn").addEventListener("click",()=>{if(!confirm("确定清空本餐选择和今日已记录的食物吗？"))return;cart.clear();state.meals=state.meals.filter(m=>m.date!==dateKey());saveState();renderAll();toast("已一键清空");});
 $("saveMealBtn").addEventListener("click",()=>{
   if(!cart.size){toast("请先选择食物");return;}
   const now=Date.now();
