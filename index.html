@@ -162,6 +162,12 @@ a{color:#111}
 .sheet-mask.open{display:flex}
 .sheet{background:#fff;width:100%;max-height:82vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
 .sheet h3{margin:0 0 4px;font-size:20px}
+.method-tabs{display:flex;gap:8px;margin:12px 0}
+.method-tabs button{flex:1;border:1px solid #eee;background:#fafafa;border-radius:999px;padding:10px;font-weight:700;color:#999}
+.method-tabs button.active{background:#111;color:#fff;border-color:#111}
+.method-swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.method-swipe::-webkit-scrollbar{display:none}
+.method-page{flex:0 0 100%;scroll-snap-align:start;padding-right:2px}
 
 .segment-bar{display:flex;height:14px;background:#f0f0f0;border-radius:999px;overflow:hidden;margin:10px 0}
 .segment-bar i{display:block;height:100%;transition:width .4s}
@@ -191,7 +197,7 @@ a{color:#111}
       <p id="encouragementText" style="line-height:1.8;margin:0;font-size:16px"></p>
     </div>
     <div class="grid" style="margin-top:16px">
-      <div class="stat" id="homeMethodCard" role="button" aria-label="选择减脂模式" style="cursor:pointer"><span>减脂模式 · 点选切换 ›</span><b id="homeMethodName" style="font-size:22px">16+8</b><small id="homeMethodEffect" style="display:block;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.5"></small></div>
+      <div class="stat" id="homeMethodCard" role="button" aria-label="选择减脂模式" style="cursor:pointer"><span id="homeMethodLabel">减脂模式 · 点选切换 ›</span><b id="homeMethodName" style="font-size:22px">16+8</b><small id="homeMethodEffect" style="display:block;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.5"></small></div>
       <div class="stat"><span>今日建议</span><b id="todayAdviceTitle" style="font-size:20px;line-height:1.35">按计划吃</b><small id="todayAdviceText" style="display:block;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.5"></small></div>
     </div>
     <div class="card">
@@ -378,9 +384,13 @@ a{color:#111}
 </div>
 <div class="sheet-mask" id="methodSheet">
   <div class="sheet">
-    <h3>选择减脂模式</h3>
-    <p class="muted" style="margin:0 0 14px">点一个模式，再点确认保存，首页和饮食目标同步更新。</p>
-    <div class="method-grid" id="homeMethodGrid"></div>
+    <h3>选择模式</h3>
+    <p class="muted" style="margin:0">左右滑动切换减脂 / 增肌，点一个模式，再点确认保存。</p>
+    <div class="method-tabs"><button id="tabCut" class="active">减脂模式</button><button id="tabBulk">增肌模式</button></div>
+    <div class="method-swipe" id="methodSwipe">
+      <div class="method-page"><div class="method-grid" id="homeMethodGrid"></div></div>
+      <div class="method-page"><div class="method-grid" id="homeBulkGrid"></div></div>
+    </div>
     <button class="btn block" id="homeConfirmMethodBtn" style="margin-top:16px">确认模式</button>
     <button class="btn secondary block" id="closeMethodSheet" style="margin-top:10px">取消</button>
   </div>
@@ -581,7 +591,7 @@ function latestBody(){return [...state.bodyRecords].sort((a,b)=>a.date.localeCom
 function renderHome(){
   const idx=mondayIndex();const plan=state.plan[idx];const key=dateKey();
   const record=state.workouts[key]||{done:false,checks:[]};
-  const homeMethod=DIET_METHODS.find(m=>m.id===(state.settings.dietMethod||"16-8"))||{};$("homeMethodName").textContent=homeMethod.name||"16+8";$("homeMethodEffect").textContent=homeMethod.effect||homeMethod.desc||"";
+  const homeMethod=ALL_METHODS.find(m=>m.id===(state.settings.dietMethod||"16-8"))||{};$("homeMethodName").textContent=homeMethod.name||"16+8";$("homeMethodEffect").textContent=homeMethod.effect||homeMethod.desc||"";$("homeMethodLabel").textContent=(BULK_METHODS.some(m=>m.id===homeMethod.id)?"增肌模式":"减脂模式")+" · 点选切换 ›";
   {
     const yKey=dateKey(addDays(new Date(),-1));
     const yMeals=state.meals.filter(m=>m.date===yKey);
@@ -624,7 +634,7 @@ function renderHome(){
   btn.textContent=record.done?"今日已打卡 ✓ 点击取消":"完成今日打卡";
   btn.className=record.done?"btn green block":"btn block";
   const totals=mealTotals(todayMeals());const mp=methodPlan();const target=mp.target;
-  $("todayDietSummary").textContent=`${DIET_METHODS.find(m=>m.id===mp.id).name} · ${mp.title}。今日已记录 ${Math.round(totals.kcal)} / ${target} 千卡，蛋白质 ${round1(totals.protein)}g，碳水 ${round1(totals.carbs)}g，脂肪 ${round1(totals.fat)}g。`;
+  $("todayDietSummary").textContent=`${ALL_METHODS.find(m=>m.id===mp.id).name} · ${mp.title}。今日已记录 ${Math.round(totals.kcal)} / ${target} 千卡，蛋白质 ${round1(totals.protein)}g，碳水 ${round1(totals.carbs)}g，脂肪 ${round1(totals.fat)}g。`;
   renderCalorieBar($("calorieBarWrap"),target);renderMacros($("homeMacros"),totals,mp);
   const body=latestBody();
   $("todayBodySummary").textContent=body?`最近体重：${body.weight||"未记录"} kg（${body.date}）`:"还没有身体记录，去「身体」页记下第一次吧。";
@@ -737,6 +747,19 @@ const DIET_METHODS=[
  {id:"14-10",name:"14+10",desc:"温和版限时进食",effect:"温和限时进食，好坚持"},
  {id:"omad",name:"OMAD 一餐制",desc:"一天只吃一餐",effect:"一天一餐，强控总热量"}
 ];
+const BULK_METHODS=[
+ {id:"lean-bulk",name:"干净增肌",desc:"热量盈余 +250",effect:"小盈余长肌肉，少长脂肪"},
+ {id:"bulk",name:"标准增肌",desc:"热量盈余 +400",effect:"稳定增重长肌肉"},
+ {id:"fast-bulk",name:"快速增肌",desc:"热量盈余 +600",effect:"增重快，适合吃不胖的人"},
+ {id:"recomp",name:"增肌减脂同步",desc:"吃维持热量",effect:"体重不变，肌肉涨脂肪降"},
+ {id:"high-carb-bulk",name:"高碳增肌",desc:"碳水占 50%",effect:"碳水拉满，训练有劲好长肉"},
+ {id:"protein-bulk",name:"高蛋白增肌",desc:"蛋白 2.2g/kg",effect:"蛋白吃够，肌肉合成拉满"},
+ {id:"carb-cycle-bulk",name:"碳循环增肌",desc:"训练日高碳 · 休息日低碳",effect:"练时多吃，不练少吃控脂肪"},
+ {id:"five-meals",name:"少食多餐增肌",desc:"一天 5 餐",effect:"分餐吃，总量更容易吃够"},
+ {id:"liquid-bulk",name:"液体热量增肌",desc:"奶昔蛋白粉加餐",effect:"吃不下时用喝的补热量"},
+ {id:"train-rest",name:"训练日多吃",desc:"练 +500 · 休 +100",effect:"热量给训练日，长肉少囤脂"}
+];
+const ALL_METHODS=[...DIET_METHODS,...BULK_METHODS];
 function profWeight(){return bodyProfile().weight;}
 function methodPlan(){
   const base=bodyProfile().base;
@@ -764,6 +787,17 @@ function methodPlan(){
   if(id==="low-gi")return{id,target:base,title:"低 GI 饮食",text:`今天吃 ${base} 千卡以内，主食换糙米、燕麦、红薯这类升糖慢的，少喝含糖饮料，吃饭先蔬菜蛋白后主食。`};
   if(id==="14-10")return{id,target:base,title:"进食窗口 10 小时",text:`今天吃 ${base} 千卡以内，建议 9:00–19:00 内吃完，比 16+8 温和，适合刚开始的人。`};
   if(id==="omad")return{id,target:Math.round(base*0.85),title:"一天一餐",text:`今天只吃一餐，控制在 ${Math.round(base*0.85)} 千卡左右，蛋白质和蔬菜吃够。强度大，不建议天天做，低血糖别尝试。`};
+  const tdee=bodyProfile().tdee;const pg=Math.round(profWeight()*2);
+  if(id==="lean-bulk")return{id,target:tdee+250,title:"干净增肌",text:`今天吃 ${tdee+250} 千卡（维持+250），蛋白质约 ${pg}g，食物尽量干净，每周增重 0.1–0.25kg 最理想。`};
+  if(id==="bulk")return{id,target:tdee+400,title:"标准增肌",text:`今天吃 ${tdee+400} 千卡（维持+400），蛋白质约 ${pg}g，三餐加一顿加餐，训练渐进加重。`};
+  if(id==="fast-bulk")return{id,target:tdee+600,title:"快速增肌",text:`今天吃 ${tdee+600} 千卡（维持+600），蛋白质约 ${pg}g，适合偏瘦吃不胖的人，腰围涨太快就减盈余。`};
+  if(id==="recomp")return{id,target:tdee,title:"增肌减脂同步",text:`今天吃维持热量 ${tdee} 千卡，蛋白质约 ${pg}g，力量训练渐进加重，体重不变但体型会变。`};
+  if(id==="high-carb-bulk")return{id,target:tdee+350,title:"高碳增肌",text:`今天吃 ${tdee+350} 千卡，碳水占一半左右，训练前后多吃米饭面条香蕉，蛋白质约 ${pg}g。`};
+  if(id==="protein-bulk"){const g=Math.round(profWeight()*2.2);return{id,target:tdee+300,title:"高蛋白增肌",text:`今天吃 ${tdee+300} 千卡，蛋白质吃够约 ${g}g（每公斤体重 2.2g），分 4 餐吃，睡前加一份酸奶或牛奶。`}; }
+  if(id==="carb-cycle-bulk"){const high=day!==6;const target=high?tdee+400:tdee;return{id,target,title:high?"训练日高碳":"休息日低碳",text:high?`今天高碳，吃 ${target} 千卡，碳水拉满给训练供能，蛋白质约 ${pg}g。`:`今天休息低碳，吃 ${target} 千卡，主食减半，蛋白质约 ${pg}g，控制脂肪增长。`}; }
+  if(id==="five-meals")return{id,target:tdee+350,title:"少食多餐",text:`今天吃 ${tdee+350} 千卡，分 5 餐：三餐正常，两次加餐用牛奶、坚果、鸡蛋或蛋白粉，蛋白质约 ${pg}g。`};
+  if(id==="liquid-bulk")return{id,target:tdee+400,title:"液体热量",text:`今天吃 ${tdee+400} 千卡，正餐吃不下就加奶昔：牛奶+香蕉+燕麦+花生酱+蛋白粉，一杯约 600 千卡，蛋白质约 ${pg}g。`};
+  if(id==="train-rest"){const train=day!==3&&day!==6;const target=train?tdee+500:tdee+100;return{id,target,title:train?"训练日多吃":"休息日少吃",text:train?`今天训练日，吃 ${target} 千卡，练后一餐碳水+蛋白吃够，蛋白质约 ${pg}g。`:`今天休息日，吃 ${target} 千卡，蛋白质约 ${pg}g，主食适量别暴食。`}; }
   return{id,target:base,title:"211 餐盘法",text:`今天吃 ${base} 千卡以内，每餐按 2 拳蔬菜 + 1 拳蛋白质 + 1 拳主食搭配，先吃蔬菜和蛋白，最后吃主食。`};
 }
 
@@ -799,7 +833,9 @@ function macroTargets(plan){
   let fatRatio=0.25,carbRatio=null;
   if(plan.id==="keto"){fatRatio=0.75;protein=Math.round(prof.weight*1.6);carbRatio=0.05;}
   else if(plan.id==="low-carb")carbRatio=0.2;
-  else if(plan.id==="high-protein")protein=Math.round(prof.weight*2.2);
+  else if(plan.id==="high-protein"||plan.id==="protein-bulk")protein=Math.round(prof.weight*2.2);
+  else if(BULK_METHODS.some(m=>m.id===plan.id))protein=Math.round(prof.weight*2);
+  if(plan.id==="high-carb-bulk")carbRatio=0.5;
   else if(plan.id==="carb-cycle"){
     if(plan.title.includes("高碳"))carbRatio=0.5;
     else if(plan.title.includes("低碳"))carbRatio=0.2;
@@ -828,22 +864,23 @@ function renderMethods(){
   document.querySelectorAll("[data-method]").forEach(btn=>btn.addEventListener("click",()=>{
     pendingMethodId=btn.dataset.method;renderMethods();
   }));
-  const savedName=(DIET_METHODS.find(m=>m.id===plan.id)||{}).name||"";
-  const pendingName=(DIET_METHODS.find(m=>m.id===selectedId)||{}).name||"";
+  const savedName=(ALL_METHODS.find(m=>m.id===plan.id)||{}).name||"";
+  const pendingName=(ALL_METHODS.find(m=>m.id===selectedId)||{}).name||"";
   if($("confirmMethodBtn"))$("confirmMethodBtn").textContent=pendingMethodId&&pendingMethodId!==plan.id?`确认模式：${pendingName}`:`当前模式：${savedName}`;
   if($("methodConfirmHint"))$("methodConfirmHint").textContent=pendingMethodId&&pendingMethodId!==plan.id?"点确认模式后保存，首页同步显示。":"已保存，首页同步显示这个模式。";
   $("homeMethodGrid").innerHTML=DIET_METHODS.map(m=>`<button class="method-btn ${selectedId===m.id?"selected":""}" data-home-method="${m.id}"><b>${m.name}</b><small>${m.effect||m.desc}</small></button>`).join("");
+  $("homeBulkGrid").innerHTML=BULK_METHODS.map(m=>`<button class="method-btn ${selectedId===m.id?"selected":""}" data-home-method="${m.id}"><b>${m.name}</b><small>${m.effect||m.desc}</small></button>`).join("");
   document.querySelectorAll("[data-home-method]").forEach(btn=>btn.addEventListener("click",()=>{pendingMethodId=btn.dataset.homeMethod;renderMethods();}));
   $("homeConfirmMethodBtn").textContent=pendingMethodId&&pendingMethodId!==plan.id?`确认模式：${pendingName}`:`当前模式：${savedName}`;
   $("homeConfirmMethodBtn").onclick=()=>{
     if(!pendingMethodId||pendingMethodId===plan.id){$("methodSheet").classList.remove("open");return;}
     state.settings.dietMethod=pendingMethodId;pendingMethodId=null;saveState();$("methodSheet").classList.remove("open");renderAll();
-    toast("已确认减脂模式："+pendingName);
+    toast("已确认模式："+pendingName);
   };
   if($("confirmMethodBtn"))$("confirmMethodBtn").onclick=()=>{
     if(!pendingMethodId||pendingMethodId===plan.id){toast("当前已是："+savedName);return;}
     state.settings.dietMethod=pendingMethodId;pendingMethodId=null;saveState();renderAll();
-    toast("已确认减脂模式："+pendingName);
+    toast("已确认模式："+pendingName);
   };
   const totals=mealTotals(todayMeals());
   const left=plan.target-Math.round(totals.kcal);
@@ -1266,7 +1303,12 @@ document.querySelectorAll(".bottom-nav button").forEach(btn=>btn.addEventListene
 }));
 renderAll();
 </script>
-<script>document.getElementById("closeExerciseSheet").addEventListener("click",function(){document.getElementById("exerciseSheet").classList.remove("open");});document.getElementById("exerciseSheet").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});document.getElementById("homeMethodCard").addEventListener("click",function(){document.getElementById("methodSheet").classList.add("open");});document.getElementById("closeMethodSheet").addEventListener("click",function(){document.getElementById("methodSheet").classList.remove("open");});document.getElementById("methodSheet").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});</script>
+<script>var swipeEl=document.getElementById("methodSwipe"),tabCut=document.getElementById("tabCut"),tabBulk=document.getElementById("tabBulk");
+function setMethodTab(i){tabCut.classList.toggle("active",i===0);tabBulk.classList.toggle("active",i===1);}
+tabCut.addEventListener("click",function(){swipeEl.scrollTo({left:0,behavior:"smooth"});setMethodTab(0);});
+tabBulk.addEventListener("click",function(){swipeEl.scrollTo({left:swipeEl.clientWidth,behavior:"smooth"});setMethodTab(1);});
+swipeEl.addEventListener("scroll",function(){setMethodTab(swipeEl.scrollLeft>swipeEl.clientWidth/2?1:0);},{passive:true});
+document.getElementById("closeExerciseSheet").addEventListener("click",function(){document.getElementById("exerciseSheet").classList.remove("open");});document.getElementById("exerciseSheet").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});document.getElementById("homeMethodCard").addEventListener("click",function(){document.getElementById("methodSheet").classList.add("open");});document.getElementById("closeMethodSheet").addEventListener("click",function(){document.getElementById("methodSheet").classList.remove("open");});document.getElementById("methodSheet").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});</script>
 <script>["gesturestart","gesturechange","gestureend"].forEach(function(e){document.addEventListener(e,function(ev){ev.preventDefault();},{passive:false});});document.addEventListener("dblclick",function(ev){ev.preventDefault();},{passive:false});</script>
 </body>
 </html>
