@@ -80,7 +80,7 @@ textarea{min-height:130px;resize:vertical;line-height:1.6}
 .file-label{display:block;text-align:center;background:var(--pink-soft);color:var(--pink-dark);border:2px dashed var(--pink);border-radius:22px;padding:17px;font-weight:800;cursor:pointer}
 input[type=file]{display:none}
 .chart{width:100%;height:auto;display:block}
-.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(540px,100%);display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-top:2px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:10}
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(540px,100%);display:grid;grid-template-columns:repeat(6,1fr);background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-top:2px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:10}
 .bottom-nav button{border:0;background:none;color:var(--muted);padding:7px 2px;border-radius:15px;font-size:13px}
 .bottom-nav button b{display:block;font-size:21px;line-height:1.15}
 .bottom-nav button.active{color:#fff;background:linear-gradient(135deg,var(--pink),var(--pink-dark));font-weight:800;box-shadow:0 6px 14px rgba(214,51,108,.28)}
@@ -108,53 +108,112 @@ body{background-image:radial-gradient(rgba(255,143,171,.28) 2.4px,transparent 2.
 .tag{border:1.5px solid #ffb3c6}
 .stat b{color:var(--pink-dark)}
 @media(max-width:380px){.hero-photo{width:84px;height:106px}.hero h1,.eyebrow{max-width:calc(100% - 98px)}.kitty-sticker{width:50px;height:50px;left:-22px}}
+
+/* 极简黑白风（参考咖啡小程序设计） */
+:root{--pink:#111;--pink-dark:#000;--pink-soft:#f4f4f4;--peach:#f7f7f7;--mint:#f7f7f7;--green:#111;--red:#111;--yellow:#eee;--ink:#111;--muted:#8a8a8a;--line:#e8e8e8;--card:#fff;--bg:#fff;--shadow:none;--radius:14px}
+body{background:#fff;color:#111;font-family:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;letter-spacing:.02em}
+.hero{background:#fff;border:0;border-radius:0;padding:34px 4px 22px;box-shadow:none}
+.hero:after{display:none}
+.hero h1{font-size:44px;font-weight:800;letter-spacing:-.02em;margin:6px 0 10px;max-width:calc(100% - 130px)}
+.eyebrow{font-size:11px;letter-spacing:.32em;color:#999;font-weight:600;max-width:calc(100% - 130px)}
+.hero p{color:#888;font-size:13px;padding-right:120px}
+.hero-photo{right:2px;top:14px;width:128px;height:142px}
+.hero-photo img{border:0;border-radius:16px;box-shadow:none;background:#f4f4f4}
+.card{border:0;border-top:1px solid #eee;border-radius:0;background:#fff;padding:22px 4px;margin:0;box-shadow:none}
+.card h2,.card h3{font-size:17px;font-weight:700;letter-spacing:.04em}
+.card h2::before,.card h3::before{content:""}
+#completeTodayBtn::before{content:""}
+button,.btn{border-radius:999px}
+.btn-primary,.primary{background:#111!important;color:#fff!important;border:0;box-shadow:none}
+input,select,textarea{border:1px solid #e5e5e5;border-radius:10px;background:#fafafa;color:#111}
+.bottom-nav{background:rgba(255,255,255,.96);border-top:1px solid #eee}
+.bottom-nav button{color:#b5b5b5;background:none}
+.bottom-nav button.active{color:#111;background:none;box-shadow:none;font-weight:700}
+.bottom-nav button.active::after{content:"";display:block;width:4px;height:4px;border-radius:50%;background:#111;margin:2px auto 0}
+.stat{background:#f7f7f7;border:0;border-radius:12px}
+.progress{background:#eee}.progress i{background:#111}
+.tag,.chip{background:#f4f4f4;color:#555;border:0}
+a{color:#111}
+
+/* 训练计划淡粉色 */
+.training-card,#page-training .card{background:linear-gradient(165deg,#ffffff 0%,#fff8fa 45%,#ffedf3 100%);border:1px solid #fbe3ec;border-radius:16px;padding:22px 16px;margin:14px 0;border-top:0}
+#page-training .stat{background:#fff3f7}
+
+/* 食物选择简约网格 */
+.food-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.food-chip{border:1px solid #eee;background:#fafafa;border-radius:12px;padding:10px 4px;text-align:center;color:#111}
+.food-chip b{display:block;font-size:14px;font-weight:600}
+.food-chip small{display:block;color:#999;font-size:11px;margin-top:3px}
+.food-chip.selected{background:#111;color:#fff;border-color:#111}
+.food-chip.selected small{color:#ccc}
+
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.method-btn{border:1px solid #eee;background:#fafafa;border-radius:14px;padding:14px 10px;text-align:left;color:#111}
+.method-btn b{display:block;font-size:16px}
+.method-btn small{color:#999;font-size:12px}
+.method-btn.selected{background:linear-gradient(165deg,#fff,#ffedf3);border:2px solid #111}
+
+.segment-bar{display:flex;height:14px;background:#f0f0f0;border-radius:999px;overflow:hidden;margin:10px 0}
+.segment-bar i{display:block;height:100%;transition:width .4s}
+.bottom-nav button b svg{width:22px;height:22px;display:block;margin:0 auto}
+
+.hero{transition:all .3s}
+.hero.compact{padding:14px 4px 6px;min-height:76px}
+.hero.compact h1{font-size:24px;margin:2px 0 4px}
+.hero.compact .eyebrow{font-size:9px}
+.hero.compact p{font-size:12px}
+.hero.compact .hero-photo{width:64px;height:72px;top:6px}
+.hero.compact .hero-photo img{border-radius:12px}
 </style>
 </head>
 <body>
 <main class="app">
-  <header class="hero">
-    <figure class="hero-photo"><img src="hero.jpg" alt="T&amp;Y Gym 吉祥物"><span class="bow-badge">🎀</span></figure>
-    <div class="eyebrow">🎀 T&Y GYM</div>
+  <header class="hero" id="heroHeader">
+    <figure class="hero-photo"><img src="hero.jpg" alt="T&amp;Y Gym 吉祥物"></figure>
+    <div class="eyebrow">T&Y GYM · FITNESS</div>
     <h1 id="heroTitle">T&amp;Y Gym</h1>
     <p id="heroText">今天也要温柔而坚定地变强。</p>
   </header>
 
   <section class="page active" id="page-home">
+    <div class="card" style="border-top:0;padding-top:6px">
+      <div class="eyebrow" style="margin-bottom:8px">给你的话</div>
+      <p id="encouragementText" style="line-height:1.8;margin:0;font-size:16px"></p>
+    </div>
     <div class="grid" style="margin-top:16px">
       <div class="stat"><span>连续打卡</span><b id="streakDays">0 天</b></div>
       <div class="stat"><span>本周进度</span><b id="weekProgressText">0 / 4 次</b></div>
     </div>
     <div class="card">
+      <h3>今日概览</h3>
+      <p id="todayDietSummary" class="muted"></p>
+      <div id="calorieBarWrap"></div>
+      <div id="homeMacros"></div>
+      <p id="todayBodySummary" class="muted" style="margin-bottom:0"></p>
+    </div>
+    <div class="card training-card">
       <h2 id="todayTitle">今日训练</h2>
       <p class="muted" id="todayFocus"></p>
       <div id="todayExercises"></div>
       <button class="btn block" id="completeTodayBtn" style="margin-top:14px">完成今日打卡</button>
     </div>
-    <div class="card">
-      <h3>今日概览</h3>
-      <p id="todayDietSummary" class="muted"></p>
-      <div class="progress"><i id="calorieBar" style="width:0%"></i></div>
-      <p id="todayBodySummary" class="muted" style="margin-bottom:0"></p>
-    </div>
-    <div class="card" style="background:linear-gradient(135deg,#ffeef4,#ffd6e4)">
-      <h3>给你的话</h3>
-      <p id="encouragementText" style="line-height:1.7;margin-bottom:0"></p>
-    </div>
   </section>
 
   <section class="page" id="page-training">
     <div class="card">
-      <div class="calendar-head">
-        <button class="btn secondary small" id="prevMonthBtn">‹ 上月</button>
-        <h3 id="calendarTitle" style="margin:0"></h3>
-        <button class="btn secondary small" id="nextMonthBtn">下月 ›</button>
+      <h2>今天练什么</h2>
+      <div class="food-grid" id="muscleGrid" style="grid-template-columns:repeat(4,1fr)"></div>
+      <div class="food-grid" id="exerciseGrid"></div>
+      <p class="muted" id="exerciseHint">点动作加入今日训练，再点一次取消。首页今日训练会同步。</p>
+      <div class="row" style="align-items:end">
+        <div><label for="customExerciseInput">自己写动作</label><input type="text" id="customExerciseInput" placeholder="例如：龙门架夹胸"></div>
+        <div><label for="customSetsInput">组数次数</label><input type="text" id="customSetsInput" placeholder="4组 × 12次"></div>
       </div>
-      <div class="calendar" id="calendar"></div>
+      <button class="btn block" id="addCustomExerciseBtn" style="margin-top:12px">添加自定义动作</button>
     </div>
     <div class="card">
-      <h2>编辑周计划</h2>
-      <label for="planDaySelect">选择星期</label>
-      <select id="planDaySelect"></select>
+      <h2>今日计划</h2>
+      <p class="muted" id="todayWeekdayText" style="margin-top:0"></p>
       <label for="planTitleInput">训练名称</label>
       <input type="text" id="planTitleInput" placeholder="例如：臀腿训练">
       <label for="planFocusInput">训练重点</label>
@@ -172,12 +231,6 @@ body{background-image:radial-gradient(rgba(255,143,171,.28) 2.4px,transparent 2.
 
   <section class="page" id="page-diet">
     <div class="card">
-      <h2>今日饮食</h2>
-      <p id="dietSummary" class="muted"></p>
-      <div class="progress"><i id="dietBar" style="width:0%"></i></div>
-      <ul class="list" id="mealList" style="margin-top:8px"></ul>
-    </div>
-    <div class="card">
       <h2>拍照算热量</h2>
       <div class="notice">可使用智谱免费视觉模型 AI 识别食物并估算热量，也可对照照片在下方食物库手动勾选。AI 结果仅供参考，油、酱料和实际份量都会影响准确度。点击 AI 识别后，压缩后的照片会发送到智谱开放平台进行识别。</div>
       <label class="file-label" for="foodPhotoInput" style="margin-top:14px">📷 拍照 / 选择食物照片</label>
@@ -188,9 +241,11 @@ body{background-image:radial-gradient(rgba(255,143,171,.28) 2.4px,transparent 2.
       <div class="ai-status" id="aiStatus" role="status" aria-live="polite"></div>
     </div>
     <div class="card">
-      <h2>选择食物</h2>
-      <input type="search" id="foodSearch" placeholder="搜索米饭、鸡蛋、鸡胸肉……">
-      <div id="foodLibrary"></div>
+      <h2>今日饮食</h2>
+      <p id="dietSummary" class="muted"></p>
+      <div id="dietBarWrap"></div>
+      <div id="dietMacros"></div>
+      <ul class="list" id="mealList" style="margin-top:8px"></ul>
     </div>
     <div class="card">
       <h2>本餐估算</h2>
@@ -198,30 +253,48 @@ body{background-image:radial-gradient(rgba(255,143,171,.28) 2.4px,transparent 2.
       <p id="cartSummary" style="line-height:1.7"></p>
       <button class="btn green block" id="saveMealBtn">保存到今日饮食</button>
     </div>
+    <div class="card">
+      <h2>选择食物</h2>
+      <input type="search" id="foodSearch" placeholder="搜索米饭、鸡蛋、鸡胸肉……">
+      <div id="foodLibrary"></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-method">
+    <div class="card" style="border-top:0">
+      <h2>减脂模式</h2>
+      <p class="muted" style="margin-top:0">选定一种，首页和饮食页的今日热量目标都会按这个方法走。</p>
+      <div class="method-grid" id="methodGrid"></div>
+      <div id="methodDetail" style="margin-top:16px;line-height:1.8"></div>
+    </div>
+    <div class="card">
+      <h3>怎么选</h3>
+      <p class="muted" style="line-height:1.8;margin-bottom:0">作息规律选 16+8；想见效快一点选 5+2 或隔日断食；有训练习惯选碳循环；怕麻烦、想长期坚持选 211。身体不舒服就停，别硬撑。</p>
+    </div>
   </section>
 
   <section class="page" id="page-body">
-    <div class="card">
-      <h2>记录身体数据</h2>
-      <label for="bodyDate">日期</label>
-      <input type="date" id="bodyDate">
-      <div class="row">
-        <div><label for="weightInput">体重（kg）</label><input type="number" step="0.1" min="0" id="weightInput" placeholder="例如 52.5"></div>
-        <div><label for="waistInput">腰围（cm）</label><input type="number" step="0.1" min="0" id="waistInput"></div>
-      </div>
-      <div class="row">
-        <div><label for="hipInput">臀围（cm）</label><input type="number" step="0.1" min="0" id="hipInput"></div>
-        <div><label for="chestInput">胸围（cm）</label><input type="number" step="0.1" min="0" id="chestInput"></div>
-      </div>
-      <div class="row">
-        <div><label for="armInput">臂围（cm）</label><input type="number" step="0.1" min="0" id="armInput"></div>
-        <div><label for="legInput">腿围（cm）</label><input type="number" step="0.1" min="0" id="legInput"></div>
-      </div>
-      <button class="btn block" id="saveBodyBtn" style="margin-top:16px">保存身体记录</button>
-    </div>
-    <div class="card">
-      <h2>体重曲线</h2>
+    <div class="card" style="border-top:0">
+      <h2>今日体重</h2>
+      <p class="muted" id="weightChangeSummary" style="margin-top:0"></p>
       <div id="weightChart"></div>
+      <label for="bodyWeightInput">体重（kg）</label>
+      <input type="number" step="0.1" min="0" id="bodyWeightInput" placeholder="例如 52.5" style="font-size:20px;padding:14px">
+      <button class="btn secondary block" id="measureMoreBtn" style="margin-top:12px">更多：记录围度</button>
+      <div id="measureFields" style="display:none">
+        <div class="row">
+          <div><label for="waistInput">腰围（cm）</label><input type="number" step="0.1" min="0" id="waistInput"></div>
+          <div><label for="hipInput">臀围（cm）</label><input type="number" step="0.1" min="0" id="hipInput"></div>
+        </div>
+        <div class="row">
+          <div><label for="chestInput">胸围（cm）</label><input type="number" step="0.1" min="0" id="chestInput"></div>
+          <div><label for="armInput">臂围（cm）</label><input type="number" step="0.1" min="0" id="armInput"></div>
+        </div>
+        <label for="legInput">腿围（cm）</label>
+        <input type="number" step="0.1" min="0" id="legInput">
+      </div>
+      <button class="btn block" id="saveBodyBtn" style="margin-top:16px">保存今日记录</button>
+      <p class="muted" id="bodySaveStatus" style="text-align:center"></p>
     </div>
     <div class="card">
       <h2>历史记录</h2>
@@ -232,6 +305,11 @@ body{background-image:radial-gradient(rgba(255,143,171,.28) 2.4px,transparent 2.
   <section class="page" id="page-mine">
     <div class="card">
       <h2>我的设置</h2>
+      <label for="genderInput">性别</label>
+      <select id="genderInput">
+        <option value="female">女生</option>
+        <option value="male">男生</option>
+      </select>
       <label for="nicknameInput">昵称</label>
       <input type="text" id="nicknameInput" maxlength="20">
       <label for="goalInput">健身目标</label>
@@ -239,9 +317,21 @@ body{background-image:radial-gradient(rgba(255,143,171,.28) 2.4px,transparent 2.
       <label for="encouragementInput">鼓励话</label>
       <textarea id="encouragementInput" style="min-height:90px"></textarea>
       <div class="row">
-        <div><label for="calorieTargetInput">每日热量目标（千卡）</label><input type="number" min="800" step="50" id="calorieTargetInput"></div>
-        <div><label for="weeklyDaysInput">每周训练天数</label><input type="number" min="1" max="7" id="weeklyDaysInput"></div>
+        <div><label for="heightInput">身高（cm）</label><input type="number" min="120" max="220" id="heightInput" placeholder="165"></div>
+        <div><label for="weightInput">体重（kg）</label><input type="number" min="30" max="200" step="0.1" id="weightInput" placeholder="55"></div>
       </div>
+      <div class="row">
+        <div><label for="ageInput">年龄</label><input type="number" min="10" max="90" id="ageInput" placeholder="25"></div>
+        <div><label for="activityInput">日常活动量</label><select id="activityInput">
+          <option value="1.2">久坐（很少运动）</option>
+          <option value="1.375">轻度（每周运动1-3天）</option>
+          <option value="1.55">中度（每周运动3-5天）</option>
+          <option value="1.725">高度（每周运动6-7天）</option>
+        </select></div>
+      </div>
+      <label for="weeklyDaysInput">每周训练天数</label>
+      <input type="number" min="1" max="7" id="weeklyDaysInput">
+      <p class="muted" id="autoTargetHint"></p>
       <button class="btn block" id="saveSettingsBtn" style="margin-top:16px">保存设置</button>
     </div>
     <div class="card">
@@ -273,18 +363,19 @@ body{background-image:radial-gradient(rgba(255,143,171,.28) 2.4px,transparent 2.
 </main>
 
 <nav class="bottom-nav" aria-label="主导航">
-  <button class="active" data-page="home"><b>⌂</b>首页</button>
-  <button data-page="training"><b>🏋️</b>训练</button>
-  <button data-page="diet"><b>🥗</b>饮食</button>
-  <button data-page="body"><b>📈</b>身体</button>
-  <button data-page="mine"><b>♡</b>我的</button>
+  <button class="active" data-page="home"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 11l8-7 8 7v9h-6v-6H10v6H4z"/></svg></b>首页</button>
+  <button data-page="training"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg></b>训练</button>
+  <button data-page="diet"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h16a8 8 0 0 1-16 0z"/><path d="M9 8c0-2 2-2 2-4M14 8c0-2 2-2 2-4"/></svg></b>饮食</button>
+  <button data-page="method"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg></b>减脂</button>
+  <button data-page="body"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></b>身体</button>
+  <button data-page="mine"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/></svg></b>我的</button>
 </nav>
 <div class="toast" id="toast"></div>
 <script>
 "use strict";
 const STORAGE_KEY = "fitnessMiniappGithubV1";
 const AI_KEY_STORAGE_KEY = "fitnessMiniappZhipuApiKeyV1";
-const ZHIPU_API_URL = "https://open.bigmodel.cn/api/paas/v4/chat/completions";
+const ZHIPU_API_URL = "https://ty-gym-ai.3299191265.workers.dev";
 const ZHIPU_MODEL = "glm-4.6v-flash";
 const WEEKDAYS = ["周一","周二","周三","周四","周五","周六","周日"];
 const FOODS = [
@@ -327,16 +418,88 @@ const FOODS = [
   {id:"dumpling",name:"猪肉白菜饺子",kcal:240,protein:7.5,carbs:32,fat:8.5,grams:150},
   {id:"wonton",name:"鲜肉馄饨",kcal:180,protein:7,carbs:24,fat:6,grams:180},
   {id:"hotpot-beef",name:"火锅肥牛",kcal:250,protein:17,carbs:1,fat:20,grams:100},
-  {id:"milk-tea",name:"珍珠奶茶",kcal:70,protein:1,carbs:12,fat:2,grams:500}
+  {id:"milk-tea",name:"珍珠奶茶",kcal:70,protein:1,carbs:12,fat:2,grams:500},
+  {id:"porridge",name:"白粥",kcal:46,protein:1.1,carbs:9.9,fat:0.3,grams:300},
+  {id:"fried-rice",name:"蛋炒饭",kcal:174,protein:4.5,carbs:26,fat:5.5,grams:250},
+  {id:"rice-noodle",name:"米线（熟）",kcal:109,protein:1.8,carbs:24.5,fat:0.3,grams:250},
+  {id:"instant-noodle",name:"方便面",kcal:472,protein:9.5,carbs:61,fat:21,grams:100},
+  {id:"baozi",name:"肉包子",kcal:227,protein:8,carbs:35,fat:6,grams:120},
+  {id:"huajuan",name:"花卷",kcal:214,protein:6.4,carbs:44,fat:1,grams:100},
+  {id:"cornbread",name:"玉米饼",kcal:210,protein:5,carbs:42,fat:2,grams:100},
+  {id:"potato",name:"土豆",kcal:81,protein:2.6,carbs:17.8,fat:0.2,grams:150},
+  {id:"taro",name:"芋头",kcal:79,protein:2.2,carbs:18.1,fat:0.2,grams:150},
+  {id:"pumpkin",name:"南瓜",kcal:23,protein:0.7,carbs:5.3,fat:0.1,grams:200},
+  {id:"quinoa",name:"藜麦（熟）",kcal:120,protein:4.4,carbs:21.3,fat:1.9,grams:150},
+  {id:"duck-egg",name:"鸭蛋",kcal:180,protein:12.6,carbs:3.1,fat:13,grams:60},
+  {id:"quail-egg",name:"鹌鹑蛋",kcal:160,protein:12.8,carbs:2.1,fat:11.1,grams:50},
+  {id:"cheese",name:"奶酪",kcal:328,protein:25.7,carbs:3.5,fat:23.5,grams:30},
+  {id:"protein-powder",name:"蛋白粉",kcal:400,protein:80,carbs:8,fat:4,grams:30},
+  {id:"chicken-wing",name:"鸡翅",kcal:194,protein:17.4,carbs:1.2,fat:13.4,grams:100},
+  {id:"duck",name:"鸭肉",kcal:240,protein:15.5,carbs:0.2,fat:19.7,grams:100},
+  {id:"lamb",name:"羊肉",kcal:203,protein:19,carbs:0,fat:14.1,grams:100},
+  {id:"pork-belly",name:"五花肉",kcal:508,protein:7.7,carbs:2.4,fat:53,grams:80},
+  {id:"pork-rib",name:"排骨",kcal:278,protein:18.3,carbs:0,fat:23.1,grams:120},
+  {id:"sausage",name:"香肠",kcal:508,protein:24.1,carbs:11.2,fat:40.7,grams:50},
+  {id:"ham",name:"火腿肠",kcal:212,protein:14,carbs:10,fat:13,grams:60},
+  {id:"bacon",name:"培根",kcal:541,protein:37,carbs:1.4,fat:42,grams:30},
+  {id:"fish-ball",name:"鱼丸",kcal:110,protein:11,carbs:8,fat:3.5,grams:100},
+  {id:"crab",name:"螃蟹",kcal:95,protein:17.5,carbs:2.3,fat:2.6,grams:150},
+  {id:"squid",name:"鱿鱼",kcal:92,protein:15.6,carbs:3.1,fat:0.9,grams:120},
+  {id:"tuna",name:"金枪鱼",kcal:132,protein:28,carbs:0,fat:1,grams:100},
+  {id:"sea-bass",name:"鲈鱼",kcal:105,protein:18.6,carbs:0,fat:3.4,grams:150},
+  {id:"tofu-skin",name:"腐竹",kcal:459,protein:44.6,carbs:21.3,fat:21.7,grams:50},
+  {id:"dried-tofu",name:"豆干",kcal:140,protein:16.2,carbs:4.9,fat:6.2,grams:80},
+  {id:"edamame",name:"毛豆",kcal:131,protein:13.1,carbs:10.5,fat:5,grams:100},
+  {id:"lettuce",name:"生菜",kcal:15,protein:1.3,carbs:2.1,fat:0.3,grams:150},
+  {id:"cabbage",name:"白菜",kcal:17,protein:1.5,carbs:3.2,fat:0.1,grams:200},
+  {id:"cauliflower",name:"花菜",kcal:24,protein:1.7,carbs:4.6,fat:0.2,grams:150},
+  {id:"eggplant",name:"茄子",kcal:23,protein:1.1,carbs:4.9,fat:0.2,grams:150},
+  {id:"pepper",name:"青椒",kcal:22,protein:1,carbs:5.4,fat:0.2,grams:100},
+  {id:"onion",name:"洋葱",kcal:39,protein:1.1,carbs:9,fat:0.2,grams:100},
+  {id:"garlic-scape",name:"蒜苔",kcal:66,protein:2.1,carbs:15.4,fat:0.4,grams:100},
+  {id:"celery",name:"芹菜",kcal:17,protein:1.2,carbs:3.3,fat:0.2,grams:150},
+  {id:"bean-sprout",name:"豆芽",kcal:18,protein:2.1,carbs:2.9,fat:0.1,grams:150},
+  {id:"lotus-root",name:"莲藕",kcal:47,protein:1.9,carbs:11.5,fat:0.2,grams:120},
+  {id:"yam",name:"山药",kcal:57,protein:1.9,carbs:12.4,fat:0.2,grams:150},
+  {id:"wood-ear",name:"木耳（泡发）",kcal:27,protein:1.5,carbs:6,fat:0.2,grams:100},
+  {id:"enoki",name:"金针菇",kcal:32,protein:2.4,carbs:6.4,fat:0.4,grams:100},
+  {id:"pear",name:"梨",kcal:50,protein:0.4,carbs:13.3,fat:0.2,grams:180},
+  {id:"peach",name:"桃子",kcal:42,protein:0.9,carbs:10.2,fat:0.1,grams:180},
+  {id:"watermelon",name:"西瓜",kcal:31,protein:0.6,carbs:7.6,fat:0.2,grams:300},
+  {id:"grape",name:"葡萄",kcal:45,protein:0.5,carbs:10.3,fat:0.4,grams:150},
+  {id:"mango",name:"芒果",kcal:35,protein:0.6,carbs:8.3,fat:0.2,grams:200},
+  {id:"kiwi",name:"猕猴桃",kcal:61,protein:0.8,carbs:11.9,fat:0.6,grams:120},
+  {id:"dragon-fruit",name:"火龙果",kcal:51,protein:1.1,carbs:11.3,fat:0.2,grams:250},
+  {id:"pineapple",name:"菠萝",kcal:44,protein:0.5,carbs:10.8,fat:0.1,grams:200},
+  {id:"cherry",name:"樱桃",kcal:46,protein:1.1,carbs:10.2,fat:0.2,grams:100},
+  {id:"pomelo",name:"柚子",kcal:42,protein:0.8,carbs:9.5,fat:0.2,grams:200},
+  {id:"almond",name:"杏仁",kcal:578,protein:21,carbs:22,fat:50,grams:20},
+  {id:"cashew",name:"腰果",kcal:553,protein:18,carbs:30,fat:44,grams:20},
+  {id:"sunflower-seed",name:"瓜子",kcal:615,protein:23.9,carbs:16.7,fat:53.4,grams:30},
+  {id:"cola",name:"可乐",kcal:43,protein:0,carbs:10.6,fat:0,grams:330},
+  {id:"orange-juice",name:"橙汁",kcal:45,protein:0.7,carbs:10.4,fat:0.2,grams:250},
+  {id:"coffee-latte",name:"拿铁咖啡",kcal:60,protein:3,carbs:5,fat:3,grams:350},
+  {id:"beer",name:"啤酒",kcal:43,protein:0.5,carbs:3.6,fat:0,grams:500},
+  {id:"cake",name:"蛋糕",kcal:347,protein:8.6,carbs:62,fat:8,grams:80},
+  {id:"chocolate",name:"巧克力",kcal:589,protein:4.3,carbs:51.6,fat:40.1,grams:30},
+  {id:"ice-cream",name:"冰淇淋",kcal:127,protein:2.5,carbs:18.9,fat:4.9,grams:100},
+  {id:"fries",name:"薯条",kcal:298,protein:3.4,carbs:41,fat:14.7,grams:100},
+  {id:"burger",name:"汉堡",kcal:250,protein:12,carbs:28,fat:10,grams:200},
+  {id:"pizza",name:"披萨",kcal:266,protein:11,carbs:33,fat:10,grams:150},
+  {id:"fried-chicken",name:"炸鸡",kcal:279,protein:18,carbs:10,fat:18,grams:150},
+  {id:"salad",name:"蔬菜沙拉",kcal:60,protein:2,carbs:7,fat:2.5,grams:250},
+  {id:"sushi",name:"寿司",kcal:150,protein:4,carbs:30,fat:1.5,grams:200},
+  {id:"steak",name:"牛排",kcal:271,protein:26,carbs:0,fat:18,grams:180},
+  {id:"malatang",name:"麻辣烫",kcal:120,protein:6,carbs:12,fat:5,grams:500}
 ];
 function defaultPlan(){
   return [
-    {title:"臀腿训练",focus:"臀大肌、股四头肌、腘绳肌",exercises:[["深蹲","4组 × 12次"],["罗马尼亚硬拉","4组 × 10次"],["臀桥","3组 × 15次"],["箭步蹲","3组 × 每侧10次"]]},
+    {title:"臀腿训练",focus:"臀大肌、股四头肌、腘绳肌",exercises:[["深蹲","4组 × 12次"],["罗马尼亚硬拉","4组 × 10次"],["臀桥","4组 × 15次"],["箭步蹲","3组 × 每侧10次"]]},
     {title:"休息与拉伸",focus:"恢复、柔韧性",exercises:[["全身拉伸","15分钟"],["泡沫轴放松","10分钟"],["散步","20分钟"]]},
     {title:"上肢训练",focus:"背部、肩部、手臂",exercises:[["高位下拉","4组 × 12次"],["坐姿划船","4组 × 12次"],["哑铃推举","3组 × 10次"],["绳索下压","3组 × 12次"]]},
     {title:"有氧与核心",focus:"心肺、腹部",exercises:[["快走或椭圆机","30分钟"],["平板支撑","3组 × 45秒"],["死虫式","3组 × 每侧10次"],["俄罗斯转体","3组 × 20次"]]},
     {title:"臀腿进阶",focus:"臀部与腿部力量",exercises:[["臀推","4组 × 12次"],["保加利亚分腿蹲","3组 × 每侧10次"],["腿弯举","3组 × 12次"],["提踵","4组 × 15次"]]},
-    {title:"全身轻训练",focus:"全身循环",exercises:[["壶铃摇摆","3组 × 15次"],["俯卧撑","3组 × 10次"],["弹力带划船","3组 × 12次"],["臀桥","3组 × 15次"]]},
+    {title:"全身轻训练",focus:"全身循环",exercises:[["壶铃摇摆","4组 × 15次"],["俯卧撑","3组 × 10次"],["弹力带划船","3组 × 12次"],["臀桥","4组 × 15次"]]},
     {title:"休息日",focus:"好好恢复",exercises:[["轻柔拉伸","10分钟"],["散步","随意"]]}
   ];
 }
@@ -355,14 +518,14 @@ let selectedFoodPhotoUrl = "";
 let aiRecognizing = false;
 function loadState(){
   try{
-    const raw = localStorage.getItem(STORAGE_KEY);
+    let raw=null;try{raw=localStorage.getItem(STORAGE_KEY);}catch(e){}
     if(!raw) return defaultState();
     const parsed = JSON.parse(raw);
     const base = defaultState();
     return {...base,...parsed,settings:{...base.settings,...(parsed.settings||{})},plan:Array.isArray(parsed.plan)&&parsed.plan.length===7?parsed.plan:base.plan,workouts:parsed.workouts||{},bodyRecords:Array.isArray(parsed.bodyRecords)?parsed.bodyRecords:[],meals:Array.isArray(parsed.meals)?parsed.meals:[]};
   }catch(e){return defaultState();}
 }
-function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}}
 function $(id){return document.getElementById(id);}
 function esc(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function dateKey(date=new Date()){
@@ -415,9 +578,9 @@ function renderHome(){
   const btn=$("completeTodayBtn");
   btn.textContent=record.done?"今日已打卡 ✓ 点击取消":"完成今日打卡";
   btn.className=record.done?"btn green block":"btn block";
-  const totals=mealTotals(todayMeals());const target=Number(state.settings.calorieTarget)||1600;
-  $("todayDietSummary").textContent=`今日已记录 ${Math.round(totals.kcal)} / ${target} 千卡，蛋白质 ${round1(totals.protein)}g，碳水 ${round1(totals.carbs)}g，脂肪 ${round1(totals.fat)}g。`;
-  $("calorieBar").style.width=`${Math.min(100,totals.kcal/target*100)}%`;
+  const totals=mealTotals(todayMeals());const mp=methodPlan();const target=mp.target;
+  $("todayDietSummary").textContent=`${DIET_METHODS.find(m=>m.id===mp.id).name} · ${mp.title}。今日已记录 ${Math.round(totals.kcal)} / ${target} 千卡，蛋白质 ${round1(totals.protein)}g，碳水 ${round1(totals.carbs)}g，脂肪 ${round1(totals.fat)}g。`;
+  renderCalorieBar($("calorieBarWrap"),target);renderMacros($("homeMacros"),totals,mp);
   const body=latestBody();
   $("todayBodySummary").textContent=body?`最近体重：${body.weight||"未记录"} kg（${body.date}）`:"还没有身体记录，去「身体」页记下第一次吧。";
 }
@@ -429,38 +592,55 @@ $("completeTodayBtn").addEventListener("click",()=>{
   state.workouts[key]=current;saveState();renderAll();toast(current.done?"打卡成功，今天超棒！":"已取消今日打卡");
 });
 
+
+const MUSCLES={
+ "胸":[["平板卧推","中胸"],["上斜卧推","上胸"],["下斜卧推","下胸"],["哑铃飞鸟","胸外侧"],["上斜哑铃飞鸟","上胸"],["器械推胸","中胸"],["龙门架夹胸","胸中缝"],["低位绳索夹胸","上胸"],["高位绳索夹胸","下胸"],["俯卧撑","中胸"],["双杠臂屈伸","下胸"],["蝴蝶机夹胸","胸中缝"]],
+ "背":[["高位下拉","背阔肌"],["坐姿划船","中背"],["杠铃划船","中背厚度"],["引体向上","背阔肌"],["直臂下压","背阔肌"],["单臂哑铃划船","背阔肌"],["硬拉","整个后链"],["山羊挺身","下背"],["T杠划船","中背"],["面拉","上背"],["窄握下拉","背阔肌下部"],["反握下拉","背阔肌"]],
+ "臀腿":[["深蹲","大腿前侧+臀"],["罗马尼亚硬拉","臀+腿后侧"],["臀推","上臀"],["臀桥","臀大肌"],["箭步蹲","臀+大腿"],["保加利亚蹲","单侧臀腿"],["腿举","大腿前侧"],["腿弯举","腿后侧"],["腿屈伸","大腿前侧"],["髋外展","侧臀"],["绳索后踢","上臀"],["侧卧抬腿","侧臀"],["相扑深蹲","内侧大腿+臀"],["站姿提踵","小腿"]],
+ "肩":[["哑铃推举","肩前中束"],["侧平举","肩中束"],["前平举","肩前束"],["俯身飞鸟","肩后束"],["面拉","肩后束"],["杠铃推举","肩前中束"],["阿诺德推举","肩前中束"],["绳索侧平举","肩中束"],["反向蝴蝶机","肩后束"],["耸肩","斜方肌"]],
+ "手臂":[["哑铃弯举","肱二头肌"],["杠铃弯举","肱二头肌"],["锤式弯举","肱肌"],["上斜弯举","二头长头"],["绳索下压","肱三头肌"],["仰卧臂屈伸","三头长头"],["窄距卧推","肱三头肌"],["过头臂屈伸","三头长头"],["牧师凳弯举","二头短头"],["集中弯举","肱二头肌"]],
+ "核心":[["平板支撑","腹横肌"],["卷腹","上腹"],["反向卷腹","下腹"],["俄罗斯转体","腹斜肌"],["死虫式","核心稳定"],["悬垂举腿","下腹"],["登山跑","核心+燃脂"],["侧平板","腹斜肌"],["绳索卷腹","上腹"],["真空腹","腹横肌"]],
+ "有氧":[["快走","燃脂"],["慢跑","心肺"],["椭圆机","低冲击燃脂"],["动感单车","腿+心肺"],["跳绳","全身燃脂"],["爬楼机","臀腿+燃脂"],["划船机","全身"],["游泳","全身"]],
+ "拉伸":[["全身拉伸","放松"],["泡沫轴放松","筋膜"],["猫牛式","脊柱"],["鸽子式","臀部"],["肩颈拉伸","肩颈"],["腿后侧拉伸","腘绳肌"],["胸部拉伸","胸大肌"],["髋屈肌拉伸","髋部"]]
+};
+let currentMuscle=null;
+function renderExercisePicker(){
+  if(!currentMuscle)currentMuscle=(state.settings.gender==="male")?"胸":"臀腿";
+  const today=state.plan[mondayIndex()];
+  const chosen=new Set(today.exercises.map(e=>e[0]));
+  $("muscleGrid").innerHTML=Object.keys(MUSCLES).map(m=>`<button class="food-chip ${m===currentMuscle?"selected":""}" data-muscle="${m}"><b>${m}</b></button>`).join("");
+  document.querySelectorAll("[data-muscle]").forEach(b=>b.addEventListener("click",()=>{currentMuscle=b.dataset.muscle;renderExercisePicker();}));
+  $("exerciseGrid").innerHTML=MUSCLES[currentMuscle].map(([name,target])=>`<button class="food-chip ${chosen.has(name)?"selected":""}" data-exercise-pick="${name}"><b>${name}</b><small>练${target}${chosen.has(name)?" · 已加入":""}</small></button>`).join("");
+  document.querySelectorAll("[data-exercise-pick]").forEach(b=>b.addEventListener("click",()=>{
+    const plan=state.plan[mondayIndex()];const name=b.dataset.exercisePick;
+    if(plan.exercises.some(e=>e[0]===name))plan.exercises=plan.exercises.filter(e=>e[0]!==name);
+    else plan.exercises.push([name,(state.settings.gender==="male")?"4组 × 10次":"4组 × 15次"]);
+    saveState();renderAll();
+  }));
+}
 function renderTraining(){
-  renderCalendar();renderPlanEditor();renderWorkoutHistory();
+  renderExercisePicker();
+  renderPlanEditor();renderWorkoutHistory();
 }
-function renderCalendar(){
-  const year=calendarCursor.getFullYear(),month=calendarCursor.getMonth();
-  $("calendarTitle").textContent=`${year}年${month+1}月`;
-  const first=new Date(year,month,1);const blanks=mondayIndex(first);
-  const days=new Date(year,month+1,0).getDate();const today=dateKey();
-  let html=WEEKDAYS.map(d=>`<div class="weekday">${d.slice(1)}</div>`).join("");
-  for(let i=0;i<blanks;i++)html+='<div class="empty"></div>';
-  for(let day=1;day<=days;day++){
-    const key=dateKey(new Date(year,month,day));
-    const cls=[state.workouts[key]?.done?"done":"",key===today?"today":""].join(" ");
-    html+=`<div class="${cls}">${day}</div>`;
-  }
-  $("calendar").innerHTML=html;
-}
-$("prevMonthBtn").addEventListener("click",()=>{calendarCursor.setMonth(calendarCursor.getMonth()-1);renderCalendar();});
-$("nextMonthBtn").addEventListener("click",()=>{calendarCursor.setMonth(calendarCursor.getMonth()+1);renderCalendar();});
 function renderPlanEditor(){
-  const select=$("planDaySelect");
-  if(!select.options.length){
-    select.innerHTML=WEEKDAYS.map((d,i)=>`<option value="${i}">${d}</option>`).join("");
-    select.value=String(mondayIndex());
-  }
-  const plan=state.plan[Number(select.value)];
-  $("planTitleInput").value=plan.title;$("planFocusInput").value=plan.focus;
-  $("planExercisesInput").value=plan.exercises.map(ex=>`${ex[0]} | ${ex[1]}`).join("\n");
+  const now=new Date();
+  $("todayWeekdayText").textContent="今天的计划，自动记录";
+  const plan=state.plan[mondayIndex()];
+  if(document.activeElement!==$("planTitleInput"))$("planTitleInput").value=plan.title;
+  if(document.activeElement!==$("planFocusInput"))$("planFocusInput").value=plan.focus;
+  if(document.activeElement!==$("planExercisesInput"))$("planExercisesInput").value=plan.exercises.map(ex=>`${ex[0]} | ${ex[1]}`).join("\n");
 }
-$("planDaySelect").addEventListener("change",renderPlanEditor);
+$("addCustomExerciseBtn").addEventListener("click",()=>{
+  const name=$("customExerciseInput").value.trim();
+  if(!name){toast("先写动作名称");return;}
+  const sets=$("customSetsInput").value.trim()||((state.settings.gender==="male")?"4组 × 10次":"4组 × 15次");
+  const plan=state.plan[mondayIndex()];
+  if(!plan.exercises.some(e=>e[0]===name))plan.exercises.push([name,sets]);
+  $("customExerciseInput").value="";$("customSetsInput").value="";
+  saveState();renderAll();toast("已加入今日训练");
+});
 $("savePlanBtn").addEventListener("click",()=>{
-  const idx=Number($("planDaySelect").value);
+  const idx=mondayIndex();
   const exercises=$("planExercisesInput").value.split("\n").map(line=>line.trim()).filter(Boolean).map(line=>{
     const parts=line.split("|").map(s=>s.trim());return [parts[0]||"未命名动作",parts[1]||""];
   });
@@ -469,7 +649,7 @@ $("savePlanBtn").addEventListener("click",()=>{
 });
 function renderWorkoutHistory(){
   const entries=Object.entries(state.workouts).filter(([,v])=>v.done).sort((a,b)=>b[0].localeCompare(a[0]));
-  $("workoutHistory").innerHTML=entries.length?entries.map(([date,v])=>`<li><span><b>${date}</b><br><span class="muted">${esc(v.title||"训练")}</span></span><span class="tag">已完成</span></li>`).join(""):'<li class="muted">还没有打卡记录，从今天开始吧。</li>';
+  $("workoutHistory").innerHTML=entries.length?entries.map(([date,v])=>`<li><span><b>训练打卡</b><br><span class="muted">${esc(v.title||"训练")}</span></span><span class="tag">已完成</span></li>`).join(""):'<li class="muted">还没有打卡记录，从今天开始吧。</li>';
 }
 </script>
 <script>
@@ -477,24 +657,150 @@ function nutrition(food,grams){
   const ratio=grams/100;
   return {kcal:food.kcal*ratio,protein:food.protein*ratio,carbs:food.carbs*ratio,fat:food.fat*ratio};
 }
+
+
+function bodyProfile(){
+  const body=latestBody();
+  const weight=(body&&body.weight)||Number(state.settings.weight)||55;
+  const height=Number(state.settings.height)||165;
+  const age=Number(state.settings.age)||25;
+  const activity=Number(state.settings.activity)||1.375;
+  const gender=state.settings.gender||"female";
+  const bmr=Math.round(10*weight+6.25*height-5*age+(gender==="male"?5:-161));
+  const tdee=Math.round(bmr*activity);
+  const base=Math.max(1200,tdee-400);
+  return {weight,height,age,activity,gender,bmr,tdee,base};
+}
+const DIET_METHODS=[
+ {id:"16-8",name:"16+8",desc:"16小时断食 · 8小时进食"},
+ {id:"5-2",name:"5+2 轻断食",desc:"5天正常 · 2天轻断食"},
+ {id:"carb-cycle",name:"碳循环",desc:"高/中/低碳轮换"},
+ {id:"211",name:"211 饮食法",desc:"2拳蔬菜 1拳蛋白 1拳主食"},
+ {id:"18-6",name:"18+6",desc:"18小时断食 · 6小时进食"},
+ {id:"adf",name:"隔日断食",desc:"一天正常 · 一天轻断食"},
+ {id:"mediterranean",name:"地中海饮食",desc:"橄榄油 · 鱼 · 全谷物"},
+ {id:"dash",name:"DASH 饮食",desc:"低盐 · 高钾 · 护心血管"},
+ {id:"high-protein",name:"高蛋白饮食",desc:"蛋白吃够 · 保肌肉"},
+ {id:"low-carb",name:"低碳水饮食",desc:"碳水降到 20% 以下"},
+ {id:"keto",name:"生酮饮食",desc:"极低碳 · 高脂肪"},
+ {id:"low-gi",name:"低 GI 饮食",desc:"选升糖慢的食物"},
+ {id:"14-10",name:"14+10",desc:"温和版限时进食"},
+ {id:"omad",name:"OMAD 一餐制",desc:"一天只吃一餐"}
+];
+function profWeight(){return bodyProfile().weight;}
+function methodPlan(){
+  const base=bodyProfile().base;
+  const id=state.settings.dietMethod||"16-8";
+  const day=mondayIndex(); // 0=周一
+  const doy=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/86400000);
+  if(id==="16-8")return{id,target:base,title:"进食窗口 8 小时",text:`今天吃 ${base} 千卡以内，建议 12:00–20:00 内吃完，其余时间只喝水、无糖茶或黑咖啡。`};
+  if(id==="18-6")return{id,target:Math.round(base*0.9),title:"进食窗口 6 小时",text:`今天吃 ${Math.round(base*0.9)} 千卡以内，建议 12:00–18:00 内吃完，其余时间只喝水、无糖茶或黑咖啡。`};
+  if(id==="5-2"){const fast=(day===1||day===4);return{id,target:fast?500:base,title:fast?"今天是轻断食日":"今天正常吃",text:fast?"轻断食日（周二、周五）控制在 500 千卡，以蛋白质和蔬菜为主。":`正常日吃 ${base} 千卡以内，轻断食日是周二和周五（500 千卡）。`};}
+  if(id==="adf"){const fast=doy%2===0;return{id,target:fast?500:base,title:fast?"今天是轻断食日":"今天正常吃",text:fast?"隔日断食的轻断食日，控制在 500 千卡，以蛋白质和蔬菜为主。":`正常日吃 ${base} 千卡以内，明天是轻断食日（500 千卡）。`};}
+  if(id==="carb-cycle"){
+    const kinds=["高碳日","中碳日","低碳日","高碳日","中碳日","低碳日","中碳日"];
+    const kind=kinds[day];
+    const mult=kind==="高碳日"?1.1:kind==="低碳日"?0.85:1;
+    const target=Math.round(base*mult);
+    const carbG=kind==="高碳日"?Math.round(target*0.5/4):kind==="低碳日"?Math.round(target*0.2/4):Math.round(target*0.35/4);
+    return{id,target,title:"今天是"+kind,text:`今天吃 ${target} 千卡左右，碳水约 ${carbG}g，蛋白质吃够，低碳日多吃蔬菜和优质脂肪。`};
+  }
+
+  if(id==="mediterranean")return{id,target:base,title:"地中海饮食",text:`今天吃 ${base} 千卡以内：多吃鱼、橄榄油、全谷物、豆类和蔬菜，红肉和加工食品少吃，坚果每天一小把。`};
+  if(id==="dash")return{id,target:base,title:"DASH 饮食",text:`今天吃 ${base} 千卡以内：盐控制在 5g 以内，多吃蔬果、全谷物、低脂奶和豆类，少吃腌制和加工食品。`};
+  if(id==="high-protein"){const g=Math.round(profWeight()*1.8);return{id,target:base,title:"高蛋白饮食",text:`今天吃 ${base} 千卡以内，蛋白质吃够约 ${g}g（每公斤体重 1.8g），优先鸡胸、鱼虾、蛋、希腊酸奶，碳水适量。`};}
+  if(id==="low-carb"){const g=Math.round(base*0.2/4);return{id,target:base,title:"低碳水饮食",text:`今天吃 ${base} 千卡以内，碳水控制在约 ${g}g 以内，主食减半，多吃蛋白质、蔬菜和健康脂肪。`};}
+  if(id==="keto"){const g=30;return{id,target:Math.round(base*0.95),title:"生酮饮食",text:`今天吃 ${Math.round(base*0.95)} 千卡左右，碳水压到 ${g}g 以内，脂肪占大头。注意补电解质，头晕不舒服就停，不建议长期做。`};}
+  if(id==="low-gi")return{id,target:base,title:"低 GI 饮食",text:`今天吃 ${base} 千卡以内，主食换糙米、燕麦、红薯这类升糖慢的，少喝含糖饮料，吃饭先蔬菜蛋白后主食。`};
+  if(id==="14-10")return{id,target:base,title:"进食窗口 10 小时",text:`今天吃 ${base} 千卡以内，建议 9:00–19:00 内吃完，比 16+8 温和，适合刚开始的人。`};
+  if(id==="omad")return{id,target:Math.round(base*0.85),title:"一天一餐",text:`今天只吃一餐，控制在 ${Math.round(base*0.85)} 千卡左右，蛋白质和蔬菜吃够。强度大，不建议天天做，低血糖别尝试。`};
+  return{id,target:base,title:"211 餐盘法",text:`今天吃 ${base} 千卡以内，每餐按 2 拳蔬菜 + 1 拳蛋白质 + 1 拳主食搭配，先吃蔬菜和蛋白，最后吃主食。`};
+}
+
+
+function renderCalorieBar(el,target){
+  if(!el)return;
+  const meals=todayMeals();
+  const total=meals.reduce((a,m)=>a+m.kcal,0);
+  const scale=Math.max(target,total,1);
+  const colors=["#111","#ff9eb5","#d6336c","#ffc2d4","#555","#ffb8d1"];
+  const over=total>target;
+  el.innerHTML=`
+    <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:10px">
+      <span>总热量</span>
+      <span style="color:${over?"#d6336c":"#888"};font-weight:${over?"700":"400"}">${Math.round(total)} / ${target} 千卡${over?` · 已超出 ${Math.round(total-target)} 千卡`:` · 还可吃 ${Math.round(target-total)} 千卡`}</span>
+    </div>
+    <div class="segment-bar" style="position:relative;height:16px">
+      ${meals.map((m,i)=>`<i title="${esc(m.name)} ${Math.round(m.kcal)}千卡" style="width:${m.kcal/scale*100}%;background:${over&&i===meals.length-1?"#d6336c":colors[i%colors.length]}"></i>`).join("")}
+      <i style="position:absolute;left:${target/scale*100}%;top:-2px;bottom:-2px;width:3px;background:#d6336c;border-radius:2px" title="今日上限"></i>
+    </div>
+`;
+}
+function renderSegmentBar(el,target){
+  if(!el)return;
+  const colors=["#111","#ff9eb5","#d6336c","#ffc2d4","#555","#ffb8d1"];
+  const meals=todayMeals();
+  el.innerHTML=meals.map((m,i)=>`<i title="${esc(m.name)} ${Math.round(m.kcal)}千卡" style="width:${Math.min(100,m.kcal/target*100)}%;background:${colors[i%colors.length]}"></i>`).join("");
+}
+
+function macroTargets(plan){
+  const prof=bodyProfile();
+  let protein=Math.round(prof.weight*1.8);
+  let fatRatio=0.25,carbRatio=null;
+  if(plan.id==="keto"){fatRatio=0.75;protein=Math.round(prof.weight*1.6);carbRatio=0.05;}
+  else if(plan.id==="low-carb")carbRatio=0.2;
+  else if(plan.id==="high-protein")protein=Math.round(prof.weight*2.2);
+  else if(plan.id==="carb-cycle"){
+    if(plan.title.includes("高碳"))carbRatio=0.5;
+    else if(plan.title.includes("低碳"))carbRatio=0.2;
+    else carbRatio=0.35;
+  }
+  let fat=Math.round(plan.target*fatRatio/9);
+  let carbs=carbRatio!=null?Math.round(plan.target*carbRatio/4):Math.max(0,Math.round((plan.target-protein*4-fat*9)/4));
+  if(plan.id==="keto")fat=Math.max(0,Math.round((plan.target-protein*4-carbs*4)/9));
+  return {protein,carbs,fat};
+}
+function renderMacros(el,totals,plan){
+  if(!el)return;
+  const t=macroTargets(plan);
+  const rows=[["碳水",totals.carbs,t.carbs,"#ff9eb5"],["蛋白质",totals.protein,t.protein,"#111"],["脂肪",totals.fat,t.fat,"#d6336c"]];
+  el.innerHTML=rows.map(([name,val,target,color])=>`
+    <div style="margin:8px 0">
+      <div style="display:flex;justify-content:space-between;font-size:13px"><span>${name}</span><span class="muted">${round1(val)} / ${target} g</span></div>
+      <div class="segment-bar" style="height:8px;margin:4px 0 0"><i style="width:${Math.min(100,val/target*100)}%;background:${color}"></i></div>
+    </div>`).join("");
+}
+function renderMethods(){
+  const plan=methodPlan();
+  $("methodGrid").innerHTML=DIET_METHODS.map(m=>`<button class="method-btn ${plan.id===m.id?"selected":""}" data-method="${m.id}"><b>${m.name}</b><small>${m.desc}</small></button>`).join("");
+  document.querySelectorAll("[data-method]").forEach(btn=>btn.addEventListener("click",()=>{
+    state.settings.dietMethod=btn.dataset.method;saveState();renderAll();toast("已选定："+btn.querySelector("b").textContent);
+  }));
+  const totals=mealTotals(todayMeals());
+  const left=plan.target-Math.round(totals.kcal);
+  const prof=bodyProfile();
+  $("methodDetail").innerHTML=`<span class="muted">按${prof.gender==="male"?"男生":"女生"}公式 · 身高 ${prof.height}cm · 体重 ${prof.weight}kg · ${prof.age}岁算：基础代谢约 ${prof.bmr} 千卡，每日总消耗约 ${prof.tdee} 千卡，减脂目标 ${prof.base} 千卡（消耗减400）。身高体重年龄在「我的」里改，体重也会跟最新身体记录走。</span><br><b>${plan.title}</b><br><span class="muted">${plan.text}</span><br>今日目标 <b>${plan.target}</b> 千卡 · 已吃 ${Math.round(totals.kcal)} · ${left>=0?"还可吃 <b>"+left+"</b> 千卡":"已超出 <b>"+(-left)+"</b> 千卡"}`;
+}
 function renderDiet(){
-  const meals=todayMeals();const totals=mealTotals(meals);const target=Number(state.settings.calorieTarget)||1600;
+  const meals=todayMeals();const totals=mealTotals(meals);const target=methodPlan().target;
   $("dietSummary").textContent=`今日共 ${Math.round(totals.kcal)} / ${target} 千卡 · 蛋白质 ${round1(totals.protein)}g · 碳水 ${round1(totals.carbs)}g · 脂肪 ${round1(totals.fat)}g（估算）`;
-  $("dietBar").style.width=`${Math.min(100,totals.kcal/target*100)}%`;
+  renderCalorieBar($("dietBarWrap"),target);renderMacros($("dietMacros"),totals,methodPlan());
   $("mealList").innerHTML=meals.length?meals.map(m=>`
     <li><span><b>${esc(m.name)}</b> ${m.grams}g<br><span class="muted">${Math.round(m.kcal)}千卡 · 蛋白${round1(m.protein)}g · 碳水${round1(m.carbs)}g · 脂肪${round1(m.fat)}g</span></span>
     <button class="icon-btn" data-delete-meal="${m.id}" aria-label="删除${esc(m.name)}">×</button></li>`).join(""):'<li class="muted">今天还没有饮食记录。</li>';
   document.querySelectorAll("[data-delete-meal]").forEach(btn=>btn.addEventListener("click",()=>{
     state.meals=state.meals.filter(m=>String(m.id)!==btn.dataset.deleteMeal);saveState();renderAll();toast("已删除这条饮食记录");
   }));
-  renderFoodLibrary();renderCart();renderAiControls();
+  renderMethods();renderFoodLibrary();renderCart();renderAiControls();
 }
+let foodExpanded=false;
 function renderFoodLibrary(){
   const query=($("foodSearch").value||"").trim();
-  const foods=FOODS.filter(f=>!query||f.name.includes(query));
-  $("foodLibrary").innerHTML=foods.length?foods.map(f=>`
-    <div class="food"><div><b>${esc(f.name)}</b><small>每100克：${f.kcal}千卡 · 蛋白${f.protein}g · 碳水${f.carbs}g · 脂肪${f.fat}g</small></div>
-    <button class="btn small ${cart.has(f.id)?"secondary":""}" data-add-food="${f.id}">${cart.has(f.id)?"已选":"添加"}</button></div>`).join(""):'<p class="muted">没有找到这个食物，换个关键词试试。</p>';
+  const all=FOODS.filter(f=>!query||f.name.includes(query));
+  const foods=(query||foodExpanded)?all:all.slice(0,12);
+  $("foodLibrary").innerHTML=foods.length?'<div class="food-grid">'+foods.map(f=>`
+    <button class="food-chip ${cart.has(f.id)?"selected":""}" data-add-food="${f.id}"><b>${esc(f.name)}</b><small>${f.kcal} 千卡/100g</small></button>`).join("")+'</div>'+(!query&&all.length>12?`<button class="btn secondary block" id="foodMoreBtn" style="margin-top:12px">${foodExpanded?"收起":"更多食物（还有 "+(all.length-12)+" 种）"}</button>`:""):'<p class="muted">没有找到这个食物，换个关键词试试。</p>';
+  const moreBtn=$("foodMoreBtn");if(moreBtn)moreBtn.addEventListener("click",()=>{foodExpanded=!foodExpanded;renderFoodLibrary();});
   document.querySelectorAll("[data-add-food]").forEach(btn=>btn.addEventListener("click",()=>{
     const food=FOODS.find(f=>f.id===btn.dataset.addFood);
     if(!cart.has(food.id))cart.set(food.id,{key:food.id,name:food.name,kcal:food.kcal,protein:food.protein,carbs:food.carbs,fat:food.fat,grams:food.grams,source:"library"});
@@ -537,7 +843,7 @@ $("saveMealBtn").addEventListener("click",()=>{
   });
   cart.clear();saveState();renderAll();toast("已保存到今日饮食");
 });
-function getAiApiKey(){return (localStorage.getItem(AI_KEY_STORAGE_KEY)||"").trim();}
+function getAiApiKey(){try{return (localStorage.getItem(AI_KEY_STORAGE_KEY)||"").trim();}catch(e){return "";}}
 function renderAiControls(){
   const btn=$("aiRecognizeBtn"),hint=$("aiKeyHint");
   if(!btn||!hint)return;
@@ -654,13 +960,14 @@ async function recognizeFoodPhoto(){
       return;
     }
     const stamp=Date.now();
+    let aiTotal=0;
     result.foods.forEach((food,index)=>{
-      const key=`ai-${stamp}-${index}`;
-      cart.set(key,{key,name:food.name,kcal:food.kcal,protein:food.protein,carbs:food.carbs,fat:food.fat,grams:food.grams,source:"ai"});
+      const n=nutrition(food,food.grams);aiTotal+=n.kcal;
+      state.meals.push({id:`ai-${stamp}-${index}`,date:dateKey(),name:food.name,grams:food.grams,...n});
     });
-    renderDiet();
-    setAiStatus(`AI 已识别 ${result.foods.length} 种食物并加入下方「本餐估算」，可修改克数、删除后保存。${result.note?"说明："+result.note+"。":""}热量为估算值，仅供参考。`);
-    toast("AI 识别完成，请确认克数后保存");
+    saveState();renderAll();
+    setAiStatus(`AI 已识别 ${result.foods.length} 种食物，共约 ${Math.round(aiTotal)} 千卡，已自动填入今日饮食。${result.note?"说明："+result.note+"。":""}热量为估算值，仅供参考，不对可以在今日饮食里删掉重记。`);
+    toast("已自动填入今日饮食");
   }catch(e){
     setAiStatus(e?.message||"AI 识别失败，请重试或手动添加食物。","error");
   }finally{
@@ -671,27 +978,37 @@ $("aiRecognizeBtn").addEventListener("click",recognizeFoodPhoto);
 
 function numberOrNull(id){const v=$(id).value.trim();return v===""?null:Number(v);}
 function renderBody(){
-  if(!$("bodyDate").value)$("bodyDate").value=dateKey();
   const records=[...state.bodyRecords].sort((a,b)=>a.date.localeCompare(b.date));
   renderWeightChart(records);
-  $("bodyHistory").innerHTML=records.length?[...records].reverse().map(r=>`
-    <li><span><b>${r.date}</b><br><span class="muted">${[
+  const wp=records.filter(r=>r.weight!=null);
+  if(wp.length){
+    const last=wp[wp.length-1];const prev=wp[wp.length-2];
+    const weekAgo=wp.filter(r=>r.date<=dateKey(new Date(Date.now()-6*86400000))).pop();
+    let txt=`最新体重 ${last.weight} kg`;
+    if(prev)txt+=` · 比上次 ${last.weight-prev.weight>=0?"+":""}${round1(last.weight-prev.weight)} kg`;
+    if(weekAgo&&weekAgo!==last)txt+=` · 近一周 ${last.weight-weekAgo.weight>=0?"+":""}${round1(last.weight-weekAgo.weight)} kg`;
+    $("weightChangeSummary").textContent=txt;
+  }else $("weightChangeSummary").textContent="每天记一次体重，这里看每日变化。";
+  $("bodyHistory").innerHTML=records.length?[...records].reverse().map((r,i,arr)=>{
+    const prev=arr[i+1];const delta=(r.weight!=null&&prev&&prev.weight!=null)?`（${r.weight-prev.weight>=0?"+":""}${round1(r.weight-prev.weight)} kg）`:"";
+    return `
+    <li><span><b>${r.weight!=null?r.weight+" kg":""}</b> <span class="muted">${delta}</span><br><span class="muted">${[
       r.weight!=null?`体重 ${r.weight}kg`:"",r.waist!=null?`腰围 ${r.waist}cm`:"",r.hip!=null?`臀围 ${r.hip}cm`:"",
       r.chest!=null?`胸围 ${r.chest}cm`:"",r.arm!=null?`臂围 ${r.arm}cm`:"",r.leg!=null?`腿围 ${r.leg}cm`:""
     ].filter(Boolean).join(" · ")||"未填写数值"}</span></span>
-    <button class="icon-btn" data-delete-body="${r.date}" aria-label="删除${r.date}身体记录">×</button></li>`).join(""):'<li class="muted">还没有身体记录。</li>';
+    <button class="icon-btn" data-delete-body="${r.date}" aria-label="删除${r.date}身体记录">×</button></li>`;}).join(""):'<li class="muted">还没有身体记录。</li>';
   document.querySelectorAll("[data-delete-body]").forEach(btn=>btn.addEventListener("click",()=>{
     state.bodyRecords=state.bodyRecords.filter(r=>r.date!==btn.dataset.deleteBody);saveState();renderAll();toast("已删除身体记录");
   }));
 }
 function renderWeightChart(records){
   const points=records.filter(r=>r.weight!=null);
-  if(points.length<2){$("weightChart").innerHTML='<p class="muted">记录至少两次体重后，这里会显示变化曲线。</p>';return;}
+  if(points.length<1){$("weightChart").innerHTML='<p class="muted">保存第一次体重后，这里会自动形成曲线。</p>';return;}
   const width=480,height=190,pad=34;
   const weights=points.map(r=>Number(r.weight));let min=Math.min(...weights),max=Math.max(...weights);
   if(min===max){min-=1;max+=1;}
   const coords=points.map((r,i)=>{
-    const x=pad+i*(width-pad*2)/(points.length-1);
+    const x=points.length===1?width/2:pad+i*(width-pad*2)/(points.length-1);
     const y=height-pad-(Number(r.weight)-min)/(max-min)*(height-pad*2);
     return [x,y,r];
   });
@@ -701,46 +1018,54 @@ function renderWeightChart(records){
       <line x1="${pad}" y1="${height-pad}" x2="${width-pad}" y2="${height-pad}" stroke="#f3dce4"/>
       <polyline points="${line}" fill="none" stroke="#d6336c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
       ${coords.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="5" fill="#ffd166" stroke="#e93a4e" stroke-width="2"/><text x="${x}" y="${Math.max(14,y-10)}" text-anchor="middle" font-size="12" fill="#7a2445">${r.weight}</text>`).join("")}
-      <text x="${pad}" y="${height-8}" font-size="12" fill="#b06a84">${points[0].date.slice(5)}</text>
-      <text x="${width-pad}" y="${height-8}" text-anchor="end" font-size="12" fill="#b06a84">${points.at(-1).date.slice(5)}</text>
+      <text x="${pad}" y="${height-8}" font-size="12" fill="#b06a84">开始</text>
+      <text x="${width-pad}" y="${height-8}" text-anchor="end" font-size="12" fill="#b06a84">最新</text>
     </svg>
     <p class="muted">体重范围 ${min}–${max} kg，共 ${points.length} 次记录。</p>`;
 }
+$("measureMoreBtn").addEventListener("click",()=>{
+  const f=$("measureFields");const open=f.style.display!=="none";
+  f.style.display=open?"none":"";$("measureMoreBtn").textContent=open?"更多：记录围度":"收起围度";
+});
 $("saveBodyBtn").addEventListener("click",()=>{
-  const record={date:$("bodyDate").value||dateKey(),weight:numberOrNull("weightInput"),waist:numberOrNull("waistInput"),hip:numberOrNull("hipInput"),chest:numberOrNull("chestInput"),arm:numberOrNull("armInput"),leg:numberOrNull("legInput")};
-  if(Object.values(record).slice(1).every(v=>v==null)){toast("请至少填写一项身体数据");return;}
+  const record={date:dateKey(),weight:numberOrNull("bodyWeightInput"),waist:numberOrNull("waistInput"),hip:numberOrNull("hipInput"),chest:numberOrNull("chestInput"),arm:numberOrNull("armInput"),leg:numberOrNull("legInput")};
+  if(Object.values(record).slice(1).every(v=>v==null)){$("bodySaveStatus").textContent="先填一下体重再保存哦";toast("请先填写体重");return;}
   state.bodyRecords=state.bodyRecords.filter(r=>r.date!==record.date);state.bodyRecords.push(record);
-  saveState();renderAll();toast("身体记录已保存");
+  saveState();renderAll();$("bodySaveStatus").textContent="已保存 ✓";toast("身体记录已保存");
 });
 
 function renderSettings(){
   $("nicknameInput").value=state.settings.nickname;
   $("goalInput").value=state.settings.goal;
   $("encouragementInput").value=state.settings.encouragement;
-  $("calorieTargetInput").value=state.settings.calorieTarget;
+  $("genderInput").value=state.settings.gender||"female";
+  $("heightInput").value=state.settings.height||"";$("weightInput").value=state.settings.weight||"";$("ageInput").value=state.settings.age||"";$("activityInput").value=String(state.settings.activity||1.375);$("autoTargetHint").textContent="每日热量不用自己设：按身高、体重、年龄和活动量自动算消耗，再结合「减脂」页选的模式得出今日目标。";
   $("weeklyDaysInput").value=state.settings.weeklyDays;
   const keyInput=$("zhipuApiKeyInput");
   if(keyInput&&document.activeElement!==keyInput)keyInput.value=getAiApiKey();
   $("aiKeyStatus").textContent=getAiApiKey()?"当前状态：已保存 Key，可使用 AI 拍照算热量。":"当前状态：未填写 Key，拍照后只能手动选食物。";
 }
 $("saveSettingsBtn").addEventListener("click",()=>{
-  state.settings={
+  state.settings={...state.settings,
     nickname:$("nicknameInput").value.trim()||"小仙女",
     goal:$("goalInput").value.trim()||"健康变美",
     encouragement:$("encouragementInput").value.trim()||"今天也要温柔而坚定地变强。",
-    calorieTarget:Math.max(800,Number($("calorieTargetInput").value)||1600),
+    gender:$("genderInput").value,height:Number($("heightInput").value)||165,
+    weight:Number($("weightInput").value)||55,
+    age:Number($("ageInput").value)||25,
+    activity:Number($("activityInput").value)||1.375,
     weeklyDays:Math.min(7,Math.max(1,Number($("weeklyDaysInput").value)||4))
   };
-  saveState();renderAll();toast("设置已保存");
+  currentMuscle=null;saveState();renderAll();toast("设置已保存，各模块数据已同步更新");
 });
 $("saveAiKeyBtn").addEventListener("click",()=>{
   const key=$("zhipuApiKeyInput").value.trim();
   if(!key){toast("请先粘贴智谱 API Key");return;}
-  localStorage.setItem(AI_KEY_STORAGE_KEY,key);
+  try{localStorage.setItem(AI_KEY_STORAGE_KEY,key);}catch(e){}
   renderSettings();renderAiControls();toast("API Key 已保存在本机浏览器");
 });
 $("clearAiKeyBtn").addEventListener("click",()=>{
-  localStorage.removeItem(AI_KEY_STORAGE_KEY);
+  try{localStorage.removeItem(AI_KEY_STORAGE_KEY);}catch(e){}
   $("zhipuApiKeyInput").value="";
   renderSettings();renderAiControls();toast("API Key 已清除");
 });
@@ -771,6 +1096,7 @@ $("clearDataBtn").addEventListener("click",()=>{
 document.querySelectorAll(".bottom-nav button").forEach(btn=>btn.addEventListener("click",()=>{
   document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b===btn));
   document.querySelectorAll(".page").forEach(page=>page.classList.toggle("active",page.id===`page-${btn.dataset.page}`));
+    $("heroHeader").classList.toggle("compact",btn.dataset.page!=="home");
   window.scrollTo({top:0,behavior:"smooth"});
 }));
 renderAll();
