@@ -593,30 +593,42 @@ function renderHome(){
   const record=state.workouts[key]||{done:false,checks:[]};
   const homeMethod=ALL_METHODS.find(m=>m.id===(state.settings.dietMethod||"16-8"))||{};$("homeMethodName").textContent=homeMethod.name||"16+8";$("homeMethodEffect").textContent=homeMethod.effect||homeMethod.desc||"";$("homeMethodLabel").textContent=(BULK_METHODS.some(m=>m.id===homeMethod.id)?"增肌模式":"减脂模式")+" · 点选切换 ›";
   {
-    const yKey=dateKey(addDays(new Date(),-1));
-    const yMeals=state.meals.filter(m=>m.date===yKey);
-    const yTotals=mealTotals(yMeals);
-    const tTotals=mealTotals(todayMeals());
-    const target=methodPlan().target;
-    const macros=macroTargets(methodPlan());
-    let title,text;
-    if(tTotals.kcal>target){
-      title="今天收一收";
-      text=`今天已超 ${Math.round(tTotals.kcal-target)} 千卡，剩下多喝水、吃蔬菜，明天正常吃别极端节食。`;
-    }else if(!yMeals.length){
-      title="按计划吃";
-      text=`昨天没记录，今天目标 ${target} 千卡，蛋白质约 ${macros.protein}g，记下来明天就能给你建议。`;
-    }else{
-      const diff=Math.round(yTotals.kcal-target);
-      const proteinShort=yTotals.protein<macros.protein*0.8;
-      if(diff>200){title="今天吃清淡点";text=`昨天超了约 ${diff} 千卡，今天多吃蔬菜和蛋白质，主食减一点，再散步30分钟。`;}
-      else if(diff>0){title="今天稍微收一点";text=`昨天超了约 ${diff} 千卡，今天按 ${target} 千卡吃，少油少糖就好。`;}
-      else if(diff<-300){title="今天吃够一点";text=`昨天少吃了约 ${-diff} 千卡，今天别再饿着，蛋白质吃够约 ${macros.protein}g。`;}
-      else{title="保持这个节奏";text=`昨天热量很稳，今天继续按 ${target} 千卡吃，蛋白质约 ${macros.protein}g。`;}
-      if(proteinShort&&tTotals.kcal<=target)text+=` 昨天蛋白质偏少，今天多加蛋、鱼虾或鸡胸。`;
+    const mp=methodPlan();const target=mp.target;const macros=macroTargets(mp);
+    const isBulk=BULK_METHODS.some(m=>m.id===mp.id);
+    const yMeals=state.meals.filter(m=>m.date===dateKey(addDays(new Date(),-1)));
+    const y=mealTotals(yMeals);const t=mealTotals(todayMeals());
+    const left=Math.round(target-t.kcal);
+    const pLeft=Math.max(0,Math.round(macros.protein-t.protein));
+    const cLeft=Math.max(0,Math.round(macros.carbs-t.carbs));
+    const fLeft=Math.max(0,Math.round(macros.fat-t.fat));
+    const hour=new Date().getHours();
+    const mealsLeft=hour<10?3:hour<14?2:1;
+    const sorted=[...state.bodyRecords].sort((a,b)=>a.date.localeCompare(b.date));
+    let trend="";
+    if(sorted.length>=2){
+      const last=sorted.at(-1);const prev=sorted.filter(r=>r.date<last.date).at(-1);
+      if(prev){const d=(last.weight-prev.weight).toFixed(1);trend=`体重${d>0?"+"+d:d}kg`; }
     }
+    let title;const parts=[];
+    if(left<0){title=isBulk?"已达标，别硬塞":"已超目标";parts.push(`超 ${-left} 千卡`);}
+    else if(t.kcal===0){title=isBulk?"今天吃够盈余":"今天按目标吃";parts.push(`目标 ${target} 千卡`);}
+    else{title=`还可吃 ${left} 千卡`;parts.push(`已吃 ${Math.round(t.kcal)}/${target}`);}
+    if(pLeft>0)parts.push(`蛋白还差 ${pLeft}g≈鸡胸${Math.round(pLeft/0.31)}g或鸡蛋${Math.max(1,Math.round(pLeft/6))}个`);
+    else parts.push("蛋白已达标");
+    if(left>0)parts.push(`碳水剩 ${cLeft}g·脂肪剩 ${fLeft}g·分${mealsLeft}餐每餐约${Math.round(left/mealsLeft)}千卡`);
+    if(yMeals.length){
+      const diff=Math.round(y.kcal-target);
+      const pDiff=Math.round(y.protein-macros.protein);
+      parts.push(`昨日${diff>0?"超"+diff:diff<0?"少"+(-diff):"刚好"}千卡·蛋白${pDiff>=0?"达标":"差"+(-pDiff)+"g"}`);
+      if(isBulk&&diff<-150)parts.push("昨日盈余不足，今天加一餐奶昔/坚果补上");
+      if(!isBulk&&diff>200)parts.push("今日主食减半、油减半，别再加餐");
+    }else parts.push("昨日无记录，今日记满三餐");
+    if(mp.id==="16-8"||mp.id==="18-6"||mp.id==="14-10")parts.push(mp.title);
+    if(mp.title.includes("轻断食"))parts.push("今日轻断食：蛋白+蔬菜为主");
+    if(plan.exercises.length)parts.push(`今日训练${plan.exercises.length}个动作，练后30分钟内补蛋白+碳水`);
+    if(trend)parts.push(trend);
     $("todayAdviceTitle").textContent=title;
-    $("todayAdviceText").textContent=text;
+    $("todayAdviceText").textContent=parts.join("；")+"。";
   }
   $("todayTitle").textContent=`今日训练 · ${plan.title}`;
   $("todayFocus").textContent=plan.focus;
