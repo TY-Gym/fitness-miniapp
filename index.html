@@ -238,7 +238,7 @@ a{color:#111}
       <input type="file" id="foodPhotoInput" accept="image/*">
       <img class="photo-preview" id="foodPhotoPreview" alt="食物照片预览">
       <button class="btn green block" id="aiRecognizeBtn" style="display:none;margin-top:14px">🤖 AI 识别算热量</button>
-      <p class="muted" id="aiKeyHint" style="display:none;margin:12px 0 0">尚未填写智谱 API Key。去「我的 → AI 拍照算热量」免费申请并填写后，即可使用 AI 识别；也可以继续在下方手动选食物。</p>
+      <p class="muted" id="aiKeyHint" style="display:none;margin:12px 0 0">尚未填写硅基流动 API Key。去「我的 → AI 拍照算热量」免费申请并填写后，即可使用 AI 识别；也可以继续在下方手动选食物。</p>
       <div class="ai-status" id="aiStatus" role="status" aria-live="polite"></div>
     </div>
     <div class="card">
@@ -338,16 +338,16 @@ a{color:#111}
     </div>
     <div class="card">
       <h2>AI 拍照算热量</h2>
-      <p class="muted">使用智谱开放平台免费视觉模型 <b>glm-4.6v-flash</b> 识别食物。先免费申请 API Key，再填到这里。免费额度与规则以智谱官方为准。</p>
-      <p><a href="https://open.bigmodel.cn/usercenter/apikeys" target="_blank" rel="noopener noreferrer">去智谱开放平台申请免费 API Key ↗</a></p>
-      <label for="zhipuApiKeyInput">智谱 API Key</label>
+      <p class="muted">使用硅基流动视觉模型识别食物，国内直连速度快。把硅基流动 API Key 填到这里保存。</p>
+      <p><a href="https://cloud.siliconflow.cn/me/account/ak" target="_blank" rel="noopener noreferrer">去硅基流动查看 API Key ↗</a></p>
+      <label for="zhipuApiKeyInput">硅基流动 API Key</label>
       <input type="password" id="zhipuApiKeyInput" placeholder="粘贴你的 API Key" autocomplete="off" autocapitalize="off" spellcheck="false">
       <p class="muted" id="aiKeyStatus"></p>
       <div class="row">
         <button class="btn" id="saveAiKeyBtn">保存 Key</button>
         <button class="btn secondary" id="clearAiKeyBtn">清除 Key</button>
       </div>
-      <div class="notice" style="margin-top:14px">Key 只保存在这台设备当前浏览器的 localStorage 中，不会上传到 GitHub，也不会进入导出备份 JSON。点击 AI 识别时，压缩后的食物照片和 Key 会直接发送到智谱开放平台完成识别；请勿把 Key 分享给他人。</div>
+      <div class="notice" style="margin-top:14px">Key 只保存在这台设备当前浏览器的 localStorage 中，不会上传到 GitHub，也不会进入导出备份 JSON。点击 AI 识别时，压缩后的食物照片和 Key 会直接发送到硅基流动完成识别；请勿把 Key 分享给他人。</div>
     </div>
     <div class="card">
       <h2>数据备份</h2>
@@ -359,7 +359,7 @@ a{color:#111}
     </div>
     <div class="card">
       <h3>使用说明</h3>
-      <p class="muted" style="margin-bottom:0">这是可部署到 GitHub Pages 的独立静态版，不依赖 Muse 或自有服务器；AI 拍照识别会把压缩后的照片发送到智谱开放平台。饮食热量为估算值，仅供日常参考，不替代医生或营养师建议。</p>
+      <p class="muted" style="margin-bottom:0">这是可部署到 GitHub Pages 的独立静态版，不依赖 Muse 或自有服务器；AI 拍照识别会把压缩后的照片发送到硅基流动。饮食热量为估算值，仅供日常参考，不替代医生或营养师建议。</p>
     </div>
   </section>
 </main>
@@ -376,12 +376,11 @@ a{color:#111}
 <script>
 "use strict";
 const STORAGE_KEY = "fitnessMiniappGithubV1";
-const AI_KEY_STORAGE_KEY = "fitnessMiniappZhipuApiKeyV1";
-const ZHIPU_API_URL = "https://ty-gym-ai.3299191265.workers.dev";
+const AI_KEY_STORAGE_KEY = "fitnessMiniappSiliconFlowApiKeyV1";
+const ZHIPU_API_URL = "https://api.siliconflow.cn/v1/chat/completions";
 const ZHIPU_MODELS = [
-  {id:"glm-4.6v-flash", label:"GLM-4.6V", maxTokens:600, timeoutMs:110000, thinking:{type:"disabled"}},
-  {id:"glm-4v-flash", label:"GLM-4V", maxTokens:600, timeoutMs:110000},
-  {id:"glm-4.1v-thinking-flash", label:"GLM-4.1V", maxTokens:2000, timeoutMs:110000}
+  {id:"Qwen/Qwen3-VL-8B-Instruct", label:"Qwen3-VL", maxTokens:600, timeoutMs:60000},
+  {id:"Qwen/Qwen3-VL-30B-A3B-Instruct", label:"Qwen3-VL-30B", maxTokens:600, timeoutMs:60000}
 ];
 const WEEKDAYS = ["周一","周二","周三","周四","周五","周六","周日"];
 const FOODS = [
@@ -929,7 +928,8 @@ function parseAiResult(content){
 }
 async function recognizeFoodPhoto(){
   if(aiRecognizing)return;
-  const apiKey=getAiApiKey()||"server-key-placeholder";
+  const apiKey=getAiApiKey();
+  if(!apiKey){toast("请先去「我的」填硅基流动 API Key");setAiStatus("还没填 API Key，去「我的」页面填硅基流动 Key 保存后再识别。","error");return;}
   if(!selectedFoodPhotoFile){toast("请先拍照或选择食物照片");return;}
   
   aiRecognizing=true;renderAiControls();
@@ -941,7 +941,7 @@ async function recognizeFoodPhoto(){
       const model=ZHIPU_MODELS[i];
       setAiStatus(i===0
         ? "正在识别，一般需要 10–40 秒，请稍等不要退出…"
-        : `上一个免费模型正忙，已自动换 ${model.label} 继续识别，请稍等…`);
+        : `上一个模型正忙，已自动换 ${model.label} 继续识别，请稍等…`);
       const controller=new AbortController();
       const timer=setTimeout(()=>controller.abort(),model.timeoutMs);
       try{
@@ -963,8 +963,8 @@ async function recognizeFoodPhoto(){
         });
       }catch(e){
         if(e?.name==="AbortError"&&i<ZHIPU_MODELS.length-1){lastBusy=true;continue;}
-        if(e?.name==="AbortError")throw new Error("AI 识别超时，三个免费模型都没跑完，请稍后再试，或手动添加食物。");
-        throw new Error("无法连接智谱接口，可能是网络问题。请检查网络后重试，或在下方手动选食物。");
+        if(e?.name==="AbortError")throw new Error("AI 识别超时，请稍后再试，或手动添加食物。");
+        throw new Error("无法连接硅基流动接口，可能是网络问题。请检查网络后重试，或在下方手动选食物。");
       }finally{clearTimeout(timer);}
       if((response.status===429||response.status>=500)&&i<ZHIPU_MODELS.length-1){lastBusy=true;continue;}
       break;
@@ -974,7 +974,7 @@ async function recognizeFoodPhoto(){
     if(!response.ok){
       const serverMsg=data?.error?.message||data?.message||"";
       if(response.status===401||response.status===403)throw new Error("API Key 无效或无权限，请去「我的」检查 Key 后重试，或手动添加食物。");
-      if(response.status===429)throw new Error("三个免费模型都正忙，请等一分钟再试，或手动添加食物。");
+      if(response.status===429)throw new Error("模型正忙，请等一分钟再试，或手动添加食物。");
       throw new Error(`AI 识别失败（${response.status}）${serverMsg?"："+serverMsg:""}。请重试或手动添加食物。`);
     }
     const content=data?.choices?.[0]?.message?.content;
@@ -1067,7 +1067,7 @@ function renderSettings(){
   $("weeklyDaysInput").value=state.settings.weeklyDays;
   const keyInput=$("zhipuApiKeyInput");
   if(keyInput&&document.activeElement!==keyInput)keyInput.value=getAiApiKey();
-  $("aiKeyStatus").textContent="当前状态：Key 已放在服务器，打开就能用 AI 拍照算热量，不用填写。";
+  $("aiKeyStatus").textContent=getAiApiKey()?"当前状态：已保存 Key，可以用 AI 拍照算热量。":"当前状态：还没填 Key，填上硅基流动 Key 保存后就能用。";
 }
 $("saveSettingsBtn").addEventListener("click",()=>{
   state.settings={...state.settings,
@@ -1084,7 +1084,7 @@ $("saveSettingsBtn").addEventListener("click",()=>{
 });
 $("saveAiKeyBtn").addEventListener("click",()=>{
   const key=$("zhipuApiKeyInput").value.trim();
-  if(!key){toast("请先粘贴智谱 API Key");return;}
+  if(!key){toast("请先粘贴硅基流动 API Key");return;}
   try{localStorage.setItem(AI_KEY_STORAGE_KEY,key);}catch(e){}
   renderSettings();renderAiControls();toast("API Key 已保存在本机浏览器");
 });
