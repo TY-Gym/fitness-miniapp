@@ -73,7 +73,7 @@ textarea{min-height:130px;resize:vertical;line-height:1.6}
 .food{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line)}
 .food:last-child{border-bottom:0}
 .food small{display:block;color:var(--muted);margin-top:3px;line-height:1.45}
-.cart-item{display:grid;grid-template-columns:1fr 92px 34px;gap:9px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.cart-item{display:grid;grid-template-columns:1fr 76px auto 34px;gap:9px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
 .icon-btn{border:0;background:#ffe5ec;color:var(--pink-dark);width:34px;height:34px;border-radius:50%;font-weight:800;flex:0 0 auto}
 .edit-btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
 .meal-edit{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
@@ -866,14 +866,53 @@ function renderFoodLibrary(){
   }));
 }
 $("foodSearch").addEventListener("input",renderFoodLibrary);
+let editingCartKey=null;
 function renderCart(){
   const items=[...cart.values()];
   $("foodCart").innerHTML=items.length?items.map(item=>{
     const n=nutrition(item,item.grams);
-    return `<div class="cart-item"><div><b>${esc(item.name)}</b>${item.source==="ai"?' <span class="tag">AI识别</span>':""}<br><span class="muted cart-kcal">${Math.round(n.kcal)}千卡</span></div>
+    const head=`<div class="cart-item"><div><b>${esc(item.name)}</b>${item.source==="ai"?' <span class="tag">AI识别</span>':""}<br><span class="muted cart-kcal">${Math.round(n.kcal)}千卡 · 蛋白${round1(n.protein)}g · 碳水${round1(n.carbs)}g · 脂肪${round1(n.fat)}g</span></div>
       <input type="number" min="1" step="5" value="${item.grams}" data-cart-grams="${esc(item.key)}" aria-label="${esc(item.name)}克数">
+      <button class="edit-btn" data-edit-cart="${esc(item.key)}">调整</button>
       <button class="icon-btn" data-remove-food="${esc(item.key)}" aria-label="移除${esc(item.name)}">×</button></div>`;
+    if(String(item.key)!==String(editingCartKey))return head;
+    return head+`<div class="meal-edit" style="margin:0 0 12px">
+        <label>食物名称<input type="text" id="cartEditName" value="${esc(item.name)}"></label>
+        <label>克数 g<input type="number" id="cartEditGrams" min="1" step="5" value="${item.grams}"></label>
+        <label>热量 千卡<input type="number" id="cartEditKcal" min="0" step="1" value="${Math.round(n.kcal)}"></label>
+        <label>蛋白质 g<input type="number" id="cartEditProtein" min="0" step="0.1" value="${round1(n.protein)}"></label>
+        <label>碳水 g<input type="number" id="cartEditCarbs" min="0" step="0.1" value="${round1(n.carbs)}"></label>
+        <label>脂肪 g<input type="number" id="cartEditFat" min="0" step="0.1" value="${round1(n.fat)}"></label>
+      </div>
+      <p class="muted" style="margin:0 0 8px">改克数会自动按比例调整热量和三大营养素，也可以直接改每一项。</p>
+      <div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn small" id="saveCartEdit">保存</button><button class="btn secondary small" id="cancelCartEdit">取消</button></div>`;
   }).join(""):'<p class="muted">还没有选择食物。可以先拍照用 AI 识别，或从上方食物库手动添加。</p>';
+  document.querySelectorAll("[data-edit-cart]").forEach(btn=>btn.addEventListener("click",()=>{editingCartKey=btn.dataset.editCart;renderCart();}));
+  const editItem=cart.get(editingCartKey);
+  if(editItem){
+    const base=nutrition(editItem,editItem.grams);
+    $("cartEditGrams").addEventListener("input",()=>{
+      const g=Number($("cartEditGrams").value);if(!g||g<=0||!editItem.grams)return;
+      const r=g/editItem.grams;
+      $("cartEditKcal").value=Math.round(base.kcal*r);
+      $("cartEditProtein").value=round1(base.protein*r);
+      $("cartEditCarbs").value=round1(base.carbs*r);
+      $("cartEditFat").value=round1(base.fat*r);
+    });
+    $("saveCartEdit").addEventListener("click",()=>{
+      const num=(id,fallback)=>{const v=Number($(id).value);return Number.isFinite(v)&&v>=0?v:fallback;};
+      const grams=Math.max(1,num("cartEditGrams",editItem.grams));
+      const per100=v=>v/grams*100;
+      editItem.name=$("cartEditName").value.trim()||editItem.name;
+      editItem.grams=grams;
+      editItem.kcal=per100(num("cartEditKcal",base.kcal));
+      editItem.protein=per100(num("cartEditProtein",base.protein));
+      editItem.carbs=per100(num("cartEditCarbs",base.carbs));
+      editItem.fat=per100(num("cartEditFat",base.fat));
+      editingCartKey=null;renderDiet();toast("已调整");
+    });
+    $("cancelCartEdit").addEventListener("click",()=>{editingCartKey=null;renderCart();});
+  }
   document.querySelectorAll("[data-cart-grams]").forEach(input=>input.addEventListener("input",()=>{
     const item=cart.get(input.dataset.cartGrams);if(!item)return;
     item.grams=Math.max(0,Number(input.value)||0);
@@ -1035,11 +1074,13 @@ async function recognizeFoodPhoto(){
     let aiTotal=0;
     result.foods.forEach((food,index)=>{
       const n=nutrition(food,food.grams);aiTotal+=n.kcal;
-      state.meals.push({id:`ai-${stamp}-${index}`,date:dateKey(),name:food.name,grams:food.grams,...n});
+      const key=`ai-${stamp}-${index}`;
+      cart.set(key,{key,name:food.name,kcal:food.kcal,protein:food.protein,carbs:food.carbs,fat:food.fat,grams:food.grams,source:"ai"});
     });
-    saveState();renderAll();
-    setAiStatus(`AI 已识别 ${result.foods.length} 种食物，共约 ${Math.round(aiTotal)} 千卡，已自动填入今日饮食。${result.note?"说明："+result.note+"。":""}热量为估算值，仅供参考，不对可以在今日饮食里点「调整」改参数。`);
-    toast("已自动填入今日饮食");
+    renderAll();
+    setAiStatus(`AI 已识别 ${result.foods.length} 种食物，共约 ${Math.round(aiTotal)} 千卡，已填入下方本餐估算。${result.note?"说明："+result.note+"。":""}参数不对点「调整」修改，确认后点「保存到今日饮食」。`);
+    toast("已填入本餐估算");
+    document.getElementById("foodCart")?.scrollIntoView({behavior:"smooth",block:"center"});
   }catch(e){
     setAiStatus(e?.message||"AI 识别失败，请重试或手动添加食物。","error");
   }finally{
