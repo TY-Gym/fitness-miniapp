@@ -187,7 +187,7 @@ a{color:#111}
       <p id="encouragementText" style="line-height:1.8;margin:0;font-size:16px"></p>
     </div>
     <div class="grid" style="margin-top:16px">
-      <div class="stat"><span>连续打卡</span><b id="streakDays">0 天</b></div>
+      <div class="stat"><span>减脂模式</span><b id="homeMethodName" style="font-size:22px">16+8</b></div>
       <div class="stat"><span>本周进度</span><b id="weekProgressText">0 / 4 次</b></div>
     </div>
     <div class="card">
@@ -273,6 +273,8 @@ a{color:#111}
       <h2>减脂模式</h2>
       <p class="muted" style="margin-top:0">选定一种，首页和饮食页的今日热量目标都会按这个方法走。</p>
       <div class="method-grid" id="methodGrid"></div>
+      <button class="btn block" id="confirmMethodBtn" style="margin-top:16px">确认模式</button>
+      <p class="muted" id="methodConfirmHint" style="margin:8px 0 0;text-align:center"></p>
       <div id="methodDetail" style="margin-top:16px;line-height:1.8"></div>
     </div>
     <div class="card">
@@ -574,7 +576,7 @@ function latestBody(){return [...state.bodyRecords].sort((a,b)=>a.date.localeCom
 function renderHome(){
   const idx=mondayIndex();const plan=state.plan[idx];const key=dateKey();
   const record=state.workouts[key]||{done:false,checks:[]};
-  $("streakDays").textContent=`${streak()} 天`;
+  $("homeMethodName").textContent=(DIET_METHODS.find(m=>m.id===(state.settings.dietMethod||"16-8"))||{}).name||"16+8";
   $("weekProgressText").textContent=`${weekDoneCount()} / ${state.settings.weeklyDays} 次`;
   $("todayTitle").textContent=`今日训练 · ${plan.title}`;
   $("todayFocus").textContent=plan.focus;
@@ -788,12 +790,23 @@ function renderMacros(el,totals,plan){
       <div class="segment-bar" style="height:8px;margin:4px 0 0"><i style="width:${Math.min(100,val/target*100)}%;background:${color}"></i></div>
     </div>`).join("");
 }
+let pendingMethodId=null;
 function renderMethods(){
   const plan=methodPlan();
-  $("methodGrid").innerHTML=DIET_METHODS.map(m=>`<button class="method-btn ${plan.id===m.id?"selected":""}" data-method="${m.id}"><b>${m.name}</b><small>${m.desc}</small></button>`).join("");
+  const selectedId=pendingMethodId||plan.id;
+  $("methodGrid").innerHTML=DIET_METHODS.map(m=>`<button class="method-btn ${selectedId===m.id?"selected":""}" data-method="${m.id}"><b>${m.name}</b><small>${m.desc}</small></button>`).join("");
   document.querySelectorAll("[data-method]").forEach(btn=>btn.addEventListener("click",()=>{
-    state.settings.dietMethod=btn.dataset.method;saveState();renderAll();toast("已选定："+btn.querySelector("b").textContent);
+    pendingMethodId=btn.dataset.method;renderMethods();
   }));
+  const savedName=(DIET_METHODS.find(m=>m.id===plan.id)||{}).name||"";
+  const pendingName=(DIET_METHODS.find(m=>m.id===selectedId)||{}).name||"";
+  $("confirmMethodBtn").textContent=pendingMethodId&&pendingMethodId!==plan.id?`确认模式：${pendingName}`:`当前模式：${savedName}`;
+  $("methodConfirmHint").textContent=pendingMethodId&&pendingMethodId!==plan.id?"点确认模式后保存，首页同步显示。":"已保存，首页同步显示这个模式。";
+  $("confirmMethodBtn").onclick=()=>{
+    if(!pendingMethodId||pendingMethodId===plan.id){toast("当前已是："+savedName);return;}
+    state.settings.dietMethod=pendingMethodId;pendingMethodId=null;saveState();renderAll();
+    toast("已确认减脂模式："+pendingName);
+  };
   const totals=mealTotals(todayMeals());
   const left=plan.target-Math.round(totals.kcal);
   const prof=bodyProfile();
