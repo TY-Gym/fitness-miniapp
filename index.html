@@ -187,7 +187,7 @@ a{color:#111}
       <p id="encouragementText" style="line-height:1.8;margin:0;font-size:16px"></p>
     </div>
     <div class="grid" style="margin-top:16px">
-      <div class="stat"><span>减脂模式</span><b id="homeMethodName" style="font-size:22px">16+8</b></div>
+      <div class="stat"><span>减脂模式</span><b id="homeMethodName" style="font-size:22px">16+8</b><small id="homeMethodEffect" style="display:block;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.5"></small></div>
       <div class="stat"><span>本周进度</span><b id="weekProgressText">0 / 4 次</b></div>
     </div>
     <div class="card">
@@ -576,7 +576,7 @@ function latestBody(){return [...state.bodyRecords].sort((a,b)=>a.date.localeCom
 function renderHome(){
   const idx=mondayIndex();const plan=state.plan[idx];const key=dateKey();
   const record=state.workouts[key]||{done:false,checks:[]};
-  $("homeMethodName").textContent=(DIET_METHODS.find(m=>m.id===(state.settings.dietMethod||"16-8"))||{}).name||"16+8";
+  const homeMethod=DIET_METHODS.find(m=>m.id===(state.settings.dietMethod||"16-8"))||{};$("homeMethodName").textContent=homeMethod.name||"16+8";$("homeMethodEffect").textContent=homeMethod.effect||homeMethod.desc||"";
   $("weekProgressText").textContent=`${weekDoneCount()} / ${state.settings.weeklyDays} 次`;
   $("todayTitle").textContent=`今日训练 · ${plan.title}`;
   $("todayFocus").textContent=plan.focus;
@@ -692,20 +692,20 @@ function bodyProfile(){
   return {weight,height,age,activity,gender,bmr,tdee,base};
 }
 const DIET_METHODS=[
- {id:"16-8",name:"16+8",desc:"16小时断食 · 8小时进食"},
- {id:"5-2",name:"5+2 轻断食",desc:"5天正常 · 2天轻断食"},
- {id:"carb-cycle",name:"碳循环",desc:"高/中/低碳轮换"},
- {id:"211",name:"211 饮食法",desc:"2拳蔬菜 1拳蛋白 1拳主食"},
- {id:"18-6",name:"18+6",desc:"18小时断食 · 6小时进食"},
- {id:"adf",name:"隔日断食",desc:"一天正常 · 一天轻断食"},
- {id:"mediterranean",name:"地中海饮食",desc:"橄榄油 · 鱼 · 全谷物"},
- {id:"dash",name:"DASH 饮食",desc:"低盐 · 高钾 · 护心血管"},
- {id:"high-protein",name:"高蛋白饮食",desc:"蛋白吃够 · 保肌肉"},
- {id:"low-carb",name:"低碳水饮食",desc:"碳水降到 20% 以下"},
- {id:"keto",name:"生酮饮食",desc:"极低碳 · 高脂肪"},
- {id:"low-gi",name:"低 GI 饮食",desc:"选升糖慢的食物"},
- {id:"14-10",name:"14+10",desc:"温和版限时进食"},
- {id:"omad",name:"OMAD 一餐制",desc:"一天只吃一餐"}
+ {id:"16-8",name:"16+8",desc:"16小时断食 · 8小时进食",effect:"缩短进食时间，控总热量、稳血糖"},
+ {id:"5-2",name:"5+2 轻断食",desc:"5天正常 · 2天轻断食",effect:"每周两天少吃，制造热量缺口"},
+ {id:"carb-cycle",name:"碳循环",desc:"高/中/低碳轮换",effect:"碳水轮换，减脂同时保训练状态"},
+ {id:"211",name:"211 饮食法",desc:"2拳蔬菜 1拳蛋白 1拳主食",effect:"按拳头配餐，不用称重控热量"},
+ {id:"18-6",name:"18+6",desc:"18小时断食 · 6小时进食",effect:"进食窗口更短，控热量更强"},
+ {id:"adf",name:"隔日断食",desc:"一天正常 · 一天轻断食",effect:"隔天轻断食，快速制造缺口"},
+ {id:"mediterranean",name:"地中海饮食",desc:"橄榄油 · 鱼 · 全谷物",effect:"优质脂肪+鱼蔬，护心又减脂"},
+ {id:"dash",name:"DASH 饮食",desc:"低盐 · 高钾 · 护心血管",effect:"低盐高钾，控血压、消水肿"},
+ {id:"high-protein",name:"高蛋白饮食",desc:"蛋白吃够 · 保肌肉",effect:"蛋白吃够，减脂不掉肌肉"},
+ {id:"low-carb",name:"低碳水饮食",desc:"碳水降到 20% 以下",effect:"少吃碳水，稳血糖、减食欲"},
+ {id:"keto",name:"生酮饮食",desc:"极低碳 · 高脂肪",effect:"极低碳燃脂，掉秤快但难坚持"},
+ {id:"low-gi",name:"低 GI 饮食",desc:"选升糖慢的食物",effect:"升糖慢，不易饿、不易囤脂"},
+ {id:"14-10",name:"14+10",desc:"温和版限时进食",effect:"温和限时进食，好坚持"},
+ {id:"omad",name:"OMAD 一餐制",desc:"一天只吃一餐",effect:"一天一餐，强控总热量"}
 ];
 function profWeight(){return bodyProfile().weight;}
 function methodPlan(){
