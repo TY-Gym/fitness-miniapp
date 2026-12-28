@@ -74,7 +74,12 @@ textarea{min-height:130px;resize:vertical;line-height:1.6}
 .food:last-child{border-bottom:0}
 .food small{display:block;color:var(--muted);margin-top:3px;line-height:1.45}
 .cart-item{display:grid;grid-template-columns:1fr 92px 34px;gap:9px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
-.icon-btn{border:0;background:#ffe5ec;color:var(--pink-dark);width:34px;height:34px;border-radius:50%;font-weight:800}
+.icon-btn{border:0;background:#ffe5ec;color:var(--pink-dark);width:34px;height:34px;border-radius:50%;font-weight:800;flex:0 0 auto}
+.edit-btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.meal-edit{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.meal-edit label{font-size:12px;color:var(--muted);display:block}
+.meal-edit input{margin-top:4px;padding:9px 11px;border-radius:14px}
+.meal-actions{display:flex;gap:8px;align-items:flex-start}
 .notice{background:#fff0f5;border:1.5px solid #ffc2d4;color:#a4133c;border-radius:18px;padding:13px 14px;line-height:1.65;font-size:14px}
 .photo-preview{width:100%;max-height:360px;object-fit:cover;border:2px solid var(--pink);border-radius:22px;display:none;margin-top:12px}
 .file-label{display:block;text-align:center;background:var(--pink-soft);color:var(--pink-dark);border:2px dashed var(--pink);border-radius:22px;padding:17px;font-weight:800;cursor:pointer}
@@ -793,16 +798,57 @@ function renderMethods(){
   const prof=bodyProfile();
   $("methodDetail").innerHTML=`<span class="muted">按${prof.gender==="male"?"男生":"女生"}公式 · 身高 ${prof.height}cm · 体重 ${prof.weight}kg · ${prof.age}岁算：基础代谢约 ${prof.bmr} 千卡，每日总消耗约 ${prof.tdee} 千卡，减脂目标 ${prof.base} 千卡（消耗减400）。身高体重年龄在「我的」里改，体重也会跟最新身体记录走。</span><br><b>${plan.title}</b><br><span class="muted">${plan.text}</span><br>今日目标 <b>${plan.target}</b> 千卡 · 已吃 ${Math.round(totals.kcal)} · ${left>=0?"还可吃 <b>"+left+"</b> 千卡":"已超出 <b>"+(-left)+"</b> 千卡"}`;
 }
+let editingMealId=null;
 function renderDiet(){
   const meals=todayMeals();const totals=mealTotals(meals);const target=methodPlan().target;
   $("dietSummary").textContent=`今日共 ${Math.round(totals.kcal)} / ${target} 千卡 · 蛋白质 ${round1(totals.protein)}g · 碳水 ${round1(totals.carbs)}g · 脂肪 ${round1(totals.fat)}g（估算）`;
   renderCalorieBar($("dietBarWrap"),target);renderMacros($("dietMacros"),totals,methodPlan());
-  $("mealList").innerHTML=meals.length?meals.map(m=>`
-    <li><span><b>${esc(m.name)}</b> ${m.grams}g<br><span class="muted">${Math.round(m.kcal)}千卡 · 蛋白${round1(m.protein)}g · 碳水${round1(m.carbs)}g · 脂肪${round1(m.fat)}g</span></span>
-    <button class="icon-btn" data-delete-meal="${m.id}" aria-label="删除${esc(m.name)}">×</button></li>`).join(""):'<li class="muted">今天还没有饮食记录。</li>';
+  $("mealList").innerHTML=meals.length?meals.map(m=>{
+    if(String(m.id)===String(editingMealId))return `<li style="flex-direction:column">
+      <b>调整参数</b>
+      <div class="meal-edit">
+        <label>食物名称<input type="text" id="editName" value="${esc(m.name)}"></label>
+        <label>克数 g<input type="number" id="editGrams" min="1" step="5" value="${m.grams}"></label>
+        <label>热量 千卡<input type="number" id="editKcal" min="0" step="1" value="${Math.round(m.kcal)}"></label>
+        <label>蛋白质 g<input type="number" id="editProtein" min="0" step="0.1" value="${round1(m.protein)}"></label>
+        <label>碳水 g<input type="number" id="editCarbs" min="0" step="0.1" value="${round1(m.carbs)}"></label>
+        <label>脂肪 g<input type="number" id="editFat" min="0" step="0.1" value="${round1(m.fat)}"></label>
+      </div>
+      <p class="muted" style="margin:8px 0 0">改克数会自动按比例调整热量和三大营养素，也可以直接改每一项。</p>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn small" id="saveMealEdit">保存</button><button class="btn secondary small" id="cancelMealEdit">取消</button></div>
+    </li>`;
+    return `<li><span><b>${esc(m.name)}</b> ${m.grams}g<br><span class="muted">${Math.round(m.kcal)}千卡 · 蛋白${round1(m.protein)}g · 碳水${round1(m.carbs)}g · 脂肪${round1(m.fat)}g</span></span>
+    <span class="meal-actions"><button class="edit-btn" data-edit-meal="${m.id}">调整</button><button class="icon-btn" data-delete-meal="${m.id}" aria-label="删除${esc(m.name)}">×</button></span></li>`;
+  }).join(""):'<li class="muted">今天还没有饮食记录。</li>';
   document.querySelectorAll("[data-delete-meal]").forEach(btn=>btn.addEventListener("click",()=>{
     state.meals=state.meals.filter(m=>String(m.id)!==btn.dataset.deleteMeal);saveState();renderAll();toast("已删除这条饮食记录");
   }));
+  document.querySelectorAll("[data-edit-meal]").forEach(btn=>btn.addEventListener("click",()=>{editingMealId=btn.dataset.editMeal;renderDiet();}));
+  const editMeal=meals.find(m=>String(m.id)===String(editingMealId));
+  if(editMeal){
+    const gramsInput=$("editGrams");
+    gramsInput.addEventListener("input",()=>{
+      const g=Number(gramsInput.value);if(!g||g<=0||!editMeal.grams)return;
+      const r=g/editMeal.grams;
+      $("editKcal").value=Math.round(editMeal.kcal*r);
+      $("editProtein").value=round1(editMeal.protein*r);
+      $("editCarbs").value=round1(editMeal.carbs*r);
+      $("editFat").value=round1(editMeal.fat*r);
+    });
+    $("saveMealEdit").addEventListener("click",()=>{
+      const idx=state.meals.findIndex(m=>String(m.id)===String(editingMealId));if(idx<0)return;
+      const num=(id,fallback)=>{const v=Number($(id).value);return Number.isFinite(v)&&v>=0?v:fallback;};
+      state.meals[idx]={...state.meals[idx],
+        name:$("editName").value.trim()||state.meals[idx].name,
+        grams:Math.max(1,num("editGrams",state.meals[idx].grams)),
+        kcal:num("editKcal",state.meals[idx].kcal),
+        protein:num("editProtein",state.meals[idx].protein),
+        carbs:num("editCarbs",state.meals[idx].carbs),
+        fat:num("editFat",state.meals[idx].fat)};
+      editingMealId=null;saveState();renderAll();toast("已调整");
+    });
+    $("cancelMealEdit").addEventListener("click",()=>{editingMealId=null;renderDiet();});
+  }
   renderMethods();renderFoodLibrary();renderCart();renderAiControls();
 }
 let foodExpanded=false;
@@ -992,7 +1038,7 @@ async function recognizeFoodPhoto(){
       state.meals.push({id:`ai-${stamp}-${index}`,date:dateKey(),name:food.name,grams:food.grams,...n});
     });
     saveState();renderAll();
-    setAiStatus(`AI 已识别 ${result.foods.length} 种食物，共约 ${Math.round(aiTotal)} 千卡，已自动填入今日饮食。${result.note?"说明："+result.note+"。":""}热量为估算值，仅供参考，不对可以在今日饮食里删掉重记。`);
+    setAiStatus(`AI 已识别 ${result.foods.length} 种食物，共约 ${Math.round(aiTotal)} 千卡，已自动填入今日饮食。${result.note?"说明："+result.note+"。":""}热量为估算值，仅供参考，不对可以在今日饮食里点「调整」改参数。`);
     toast("已自动填入今日饮食");
   }catch(e){
     setAiStatus(e?.message||"AI 识别失败，请重试或手动添加食物。","error");
